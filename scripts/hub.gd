@@ -17,6 +17,10 @@ func _ready() -> void:
 	UIStyle.use_menus()
 	save = get_node("/root/Save")
 	save.pending_event = {}
+	# Anything earned since (a lap in a time trial, a lesson): say so.
+	var fresh := Achievements.check(save)
+	if not fresh.is_empty():
+		Achievements.toast.call_deferred(self, fresh)
 	# (Browser checks: index.html?race=<track> starts a quick race.)
 	# Once per page load (the hub again after the race is the menu), and
 	# only for a real track.

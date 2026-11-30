@@ -272,6 +272,7 @@ func _finish(score: float, reason: String) -> void:
 	if m > prev:
 		save.data["school"][key] = m
 		save.save()
+		Achievements.toast(self, Achievements.check(save))
 	result["prev"] = prev
 	if m == 0 and reason == "":
 		reason = "Not quick enough for a medal: bronze is %s." % _fmt(float(targets[2]))

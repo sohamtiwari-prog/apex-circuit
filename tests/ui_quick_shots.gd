@@ -108,6 +108,14 @@ func _run() -> void:
 		await _shot(out + "/lesson_run.png", 2)
 		r.lesson._finish(13.2, "")
 		await _shot(out + "/lesson_result.png", 6)
+	if only.contains("records"):
+		save.data["stats"]["races"] = 12
+		save.data["stats"]["wins"] = 3
+		save.data["stats"]["overtakes"] = 61
+		Achievements.check(save)
+		var pr = await _open("res://scenes/profile.tscn")
+		pr._tabs[1].pressed.emit()
+		await _shot(out + "/records_ach.png", 10)
 	if only.contains("eight"):
 		var b8 = await _open("res://scenes/builder.tscn")
 		b8._template("eight")

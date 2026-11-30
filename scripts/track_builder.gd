@@ -407,6 +407,7 @@ func _save_track() -> String:
 	_keep_draft()
 	_refresh_mine()
 	_say("Saved in My tracks. Race it from here or from Quick race.", UIStyle.GREEN)
+	Achievements.toast(self, Achievements.check(get_node("/root/Save")))
 	return id
 
 

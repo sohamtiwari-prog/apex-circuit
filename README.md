@@ -289,6 +289,37 @@ other's ranks in the lobby.
   the finish, each from a few seconds before, one after another (in the
   replay, **Highlights** skips to the next one).
 
+## Photo mode and clips
+
+**Photo mode** (pause menu, or **Photo** in a replay): the race stands still
+and a free camera circles your car (the car you're watching, in a replay).
+Drag to move round it, pinch or Closer / Further to move in and out, a
+lens from wide to telephoto, tilt, a soft background (depth of field, in
+the apps), and a look: natural, vivid, warm, black and white, or cinema
+(bars and a vignette). **Save photo** takes the picture without the
+controls on it: on Android into Pictures/Apex Circuit (the gallery finds
+it), on iPhone/iPad into the Files app (On My iPhone > Apex Circuit >
+Photos), in the browser as a download.
+
+**Clips:** in the browser version a replay has **Record clip**: 12 seconds
+of the replay with the controls hidden, saved as a video (MP4 where the
+browser can, WebM otherwise; a tap stops early). The apps can't encode
+video themselves, so there use the phone's own screen recording with the
+replay's Hide button for a clean picture.
+
+## Achievements and stats
+
+**Records** on the home screen has your totals (races, wins, podiums, laps,
+distance, overtakes, poles, fastest laps, career stars) and, on its
+Achievements tab, 32 achievements with how far you've got on each: race
+and lap totals, distance, overtakes, a pole, the fastest lap, a grand slam
+(pole, win, fastest lap, every lap led), winning from the back, in the wet,
+with a pit stop, without a penalty or damage, in a kart; a powerboat race,
+a race with friends; promotion, the Grand Prix series, a championship, 45
+stars, a three-star daily; every driving school medal, all gold; saving and
+racing a track you built; a lap at every Grand Prix circuit; a photo. A
+banner says when one unlocks (scripts/achievements.gd; tests/achievements_test.gd).
+
 ## Driving school
 
 **School** on the home screen: eight short lessons on real corners, each

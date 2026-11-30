@@ -51,6 +51,9 @@ func _build_ui() -> void:
 		["Podiums", "%d" % int(st["podiums"])],
 		["Laps", "%d" % int(st["laps"])],
 		["Distance", "%d km" % int(float(st["distance_m"]) / 1000.0)],
+		["Overtakes", "%d" % int(st.get("overtakes", 0))],
+		["Poles", "%d" % int(st.get("poles", 0))],
+		["Fastest laps", "%d" % int(st.get("fastest_laps", 0))],
 		["Career stars", "%d of %d" % [Career.total_stars(save), Career.SERIES.size() * 18]],
 	]
 	var gap := Control.new()
@@ -69,8 +72,36 @@ func _build_ui() -> void:
 	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(mid)
 
-	# Right: track records and trophies.
-	var right := _panel(body, 520)
+	# Right: track records and trophies, or the achievements.
+	var outer := _panel(body, 560)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	outer.add_child(tabs)
+	var right := VBoxContainer.new()
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 6)
+	outer.add_child(right)
+	var ach := VBoxContainer.new()
+	ach.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ach.visible = false
+	outer.add_child(ach)
+	_achievements(ach)
+	var tb: Array[Button] = []
+	for k in 2:
+		var label := "Records" if k == 0 else "Achievements  %d / %d" % [Achievements.count(save), Achievements.LIST.size()]
+		var b := UIStyle.button(label, func():
+			right.visible = k == 0
+			ach.visible = k == 1
+			for j in tb.size():
+				if j == k:
+					UIStyle._button_styles(tb[j], UIStyle.APEX, UIStyle.INK, UIStyle.APEX.darkened(0.12), UIStyle.INK)
+				else:
+					UIStyle._button_styles(tb[j], Color(UIStyle.TARMAC_2, 0.82), UIStyle.PAPER, UIStyle.APEX, UIStyle.INK), k == 0, 20)
+		b.custom_minimum_size = Vector2(0, 48)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(b)
+		tb.append(b)
+	_tabs = tb
 	right.add_child(UIStyle.label("Best laps", 20, UIStyle.PAPER, "display"))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -126,6 +157,51 @@ func _build_ui() -> void:
 		cv.add_child(UIStyle.label("P%d" % pos if pos > 1 else "Champion", 20, UIStyle.PAPER, "extrabold", true))
 		cv.add_child(UIStyle.label(String(tr["series"]).replace(" World Championship", "").replace("Championship", ""), 15, UIStyle.PAPER, "semibold"))
 		cabinet.add_child(card)
+
+
+var _tabs: Array[Button] = []
+
+
+## Every achievement: done (yellow, with a tick) or how far you've got.
+func _achievements(box: VBoxContainer) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 24
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	var got := Achievements.unlocked(save)
+	var order: Array = Achievements.LIST.duplicate()
+	order.sort_custom(func(a, b): return got.has(a[0]) and not got.has(b[0]))
+	for a in order:
+		var done := got.has(a[0])
+		var row := PanelContainer.new()
+		var sb := UIStyle.panel(Color(UIStyle.TARMAC_2, 0.9), false, UIStyle.APEX if done else Color(0, 0, 0, 0), 4)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 12
+		sb.content_margin_top = 6
+		sb.content_margin_bottom = 6
+		row.add_theme_stylebox_override("panel", sb)
+		list.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		row.add_child(h)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -2)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(v)
+		v.add_child(UIStyle.label(String(a[1]), 21, UIStyle.APEX if done else UIStyle.PAPER, "extrabold"))
+		v.add_child(UIStyle.label(String(a[2]), 16, UIStyle.FOG, "semibold"))
+		var tgt := Achievements.target(a)
+		var now := minf(Achievements.progress(save, String(a[3])), tgt)
+		var right := "Done" if done else ("%d / %d" % [int(now), int(tgt)] if tgt > 1.0 else "")
+		var r := UIStyle.label(right, 19, UIStyle.APEX if done else UIStyle.FOG, "bold", true)
+		r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		r.size_flags_vertical = Control.SIZE_FILL
+		h.add_child(r)
 
 
 func _panel(parent: Control, min_w: float) -> VBoxContainer:

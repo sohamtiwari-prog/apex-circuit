@@ -161,6 +161,22 @@ func _build_bottom() -> void:
 	hl.custom_minimum_size = Vector2(0, 68)
 	hl.visible = not replay.events.is_empty()
 	row.add_child(hl)
+	var photo := UIStyle.button("Photo", func():
+		replay.set_paused(true)
+		refresh()
+		visible = false
+		var pm := PhotoMode.new()
+		replay.get_parent().add_child(pm)
+		pm.open(replay.cam.target, replay.cam)
+		pm.closed.connect(func(): visible = true), false, 26)
+	photo.custom_minimum_size = Vector2(0, 68)
+	row.add_child(photo)
+	# In the browser: record a clip of the replay as a video file (the
+	# browser's own recorder; the apps have the phone's screen recording).
+	if OS.has_feature("web"):
+		var rec := UIStyle.button("Record clip", start_clip, false, 26)
+		rec.custom_minimum_size = Vector2(0, 68)
+		row.add_child(rec)
 	row.add_child(_icon_button("eye", func():
 		_hidden_by_user = true
 		_shown = 0.0
@@ -236,8 +252,54 @@ func refresh() -> void:
 
 var _woke_ms := -1000
 
+## Browser only: 12 seconds of the replay, with the controls hidden, saved
+## as a video (MP4 where the browser can, WebM otherwise). A tap stops early.
+var recording := false
+
+func start_clip() -> void:
+	if recording or not OS.has_feature("web"):
+		return
+	var ok: Variant = JavaScriptBridge.eval(CLIP_START, true)
+	if not ok:
+		_say("This browser can't record video")
+		return
+	recording = true
+	if replay.paused:
+		replay.set_paused(false)
+	_hidden_by_user = true
+	_shown = 0.0
+	_apply_shown()
+	get_tree().create_timer(12.0).timeout.connect(stop_clip)
+
+
+func stop_clip() -> void:
+	if not recording:
+		return
+	recording = false
+	JavaScriptBridge.eval("window.__apexRec && window.__apexRec.state != 'inactive' && window.__apexRec.stop()", true)
+	_say("Clip saved to your downloads")
+
+
+func _say(text: String) -> void:
+	_caption_lbl.text = text
+	_caption.visible = true
+	get_tree().create_timer(3.0).timeout.connect(func(): _caption.visible = false)
+
+
+const CLIP_START := """(function(){try{var c=document.querySelector('canvas');if(!c||!c.captureStream||!window.MediaRecorder)return false;
+var s=c.captureStream(30);var ts=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];var mt='';
+for(var i=0;i<ts.length;i++){if(MediaRecorder.isTypeSupported(ts[i])){mt=ts[i];break;}}
+var r=new MediaRecorder(s,mt?{mimeType:mt,videoBitsPerSecond:8000000}:{});var ch=[];
+r.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+r.onstop=function(){var b=new Blob(ch,{type:r.mimeType||'video/webm'});var a=document.createElement('a');a.href=URL.createObjectURL(b);
+a.download='apex_clip.'+((r.mimeType||'').indexOf('mp4')>=0?'mp4':'webm');document.body.appendChild(a);a.click();a.remove();};
+r.start(500);window.__apexRec=r;return true;}catch(e){return false;}})()"""
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventMouseButton:
+		if event.pressed and recording:
+			stop_clip()
 		if event.pressed:
 			_idle = 0.0
 			if _shown < 0.99:

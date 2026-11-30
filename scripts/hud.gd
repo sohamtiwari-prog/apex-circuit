@@ -19,6 +19,7 @@ signal box_requested
 signal box_choice(compound: String)     # "" = stay out
 signal spectate_step(dir: int)
 signal spectate_close
+signal photo_requested
 var replay_button: Button             # on the results screen
 var replay_available := true:          # pause menu "Watch replay" (single player)
 	set(v):
@@ -87,6 +88,8 @@ var net_mode := false:                 # multiplayer: the game never pauses
 		net_mode = v
 		if _menu_buttons.has("restart"):
 			(_menu_buttons["restart"] as Button).visible = not v
+		if _menu_buttons.has("photo"):
+			(_menu_buttons["photo"] as Button).visible = not v
 var _last_valid := true
 var _total_laps := 0
 var _best_seen := -1.0
@@ -1473,6 +1476,8 @@ func _build_pause_menu(root: Control) -> void:
 		set_paused(false)
 		reset_requested.emit())
 	_menu_buttons["replay"] = _menu_button(left, "Watch replay", func(): replay_requested.emit())
+	_menu_buttons["photo"] = _menu_button(left, "Photo mode", func(): photo_requested.emit())
+	_menu_buttons["photo"].visible = not net_mode
 	_menu_buttons["share"] = _menu_button(left, "Share my best lap", func():
 		set_paused(false)
 		share_requested.emit())

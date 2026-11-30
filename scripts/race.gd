@@ -339,6 +339,7 @@ func _ready() -> void:
 	replay.setup(self)
 	replay.finished.connect(_on_replay_closed)
 	hud.replay_requested.connect(func(): watch_replay(true))
+	hud.photo_requested.connect(open_photo)
 	hud.share_requested.connect(share_from_pause)
 	hud.share_available = mode == "time_trial" and ev_type == "" and net == null
 	hud.spectate_step.connect(spectate_step)
@@ -705,6 +706,9 @@ func _restart() -> void:
 		engineer.reset()
 	if lesson != null:
 		lesson.reset()
+	_overtakes = 0
+	_pos_prev = 0
+	_hurt = false
 	# Restarted during qualifying: qualifying again (not a race that still
 	# thinks it's qualifying, ending itself on the next lap).
 	if weekend != null and weekend.in_quali:
@@ -921,6 +925,7 @@ func _on_damaged(part: String, level: int, e: Entrant) -> void:
 	if e.finished or e.dnf:
 		return
 	if e.is_player:
+		_hurt = true
 		var what := CarDamage.describe(e.car)
 		hud.set_damage(what)
 		if part == "wing" and level == 2:
@@ -987,7 +992,10 @@ func _quit_to_menu() -> void:
 ## a gesture overlay pops up, while you're still driving.
 ## Android Back: close the replay, leave the results, or pause / resume.
 func go_back() -> void:
-	if replay != null and replay.playing:
+	var photos := find_children("*", "PhotoMode", true, false)
+	if not photos.is_empty():
+		(photos[0] as PhotoMode).close()
+	elif replay != null and replay.playing:
 		replay.stop()
 	elif _results_shown:
 		_quit_to_menu()
@@ -1003,6 +1011,22 @@ func _notification(what: int) -> void:
 			hud.set_paused(true)
 		if save != null:
 			save.save()
+
+
+## Photo mode from the pause menu (scripts/photo_mode.gd): the race stays
+## paused, the HUD steps aside till you're done.
+var photo: PhotoMode
+
+func open_photo() -> void:
+	if photo != null or net != null:
+		return
+	hud.visible = false
+	photo = PhotoMode.new()
+	add_child(photo)
+	photo.open(car, cam)
+	photo.closed.connect(func():
+		hud.visible = true
+		photo = null)
 
 
 ## A game controller drives (scripts/pad.gd): its buttons are the car's,
@@ -1703,6 +1727,8 @@ func _show_results() -> void:
 		save.record_race(track_id, car_id, player.position, entrants.size())
 	var rows := result_rows()
 	var fastest: Entrant = _fastest_lap()
+	if ev_type != "time_trial" and ev_type != "checkpoint" and ev_type != "lesson":
+		_count_feats(fastest == player)
 	var rank := _award_rank(fastest == player)
 	var watch := func(): watch_replay(false)
 	var reward := _settle_rewards()
@@ -2158,6 +2184,50 @@ func _update_positions() -> void:
 	ordered.sort_custom(_by_position)
 	for i in range(ordered.size()):
 		(ordered[i] as Entrant).position = i + 1
+	# Overtakes (achievements): places gained on the track, not in the pits.
+	if player != null and mode == "race":
+		if state == State.RACING and race_time > 4.0 and player.pit_phase == 0 and _pos_prev > 0 and player.position < _pos_prev:
+			_overtakes += _pos_prev - player.position
+		_pos_prev = player.position
+
+
+var _overtakes := 0
+var _pos_prev := 0
+var _hurt := false                 # your car was damaged this race
+
+
+## What this race counts towards the achievements (scripts/achievements.gd).
+func _count_feats(fastest_mine: bool) -> void:
+	var A := Achievements
+	A.bump(save, "overtakes", _overtakes)
+	_overtakes = 0
+	var pole: bool = weekend != null and weekend.quali_done and player.grid == 1
+	if pole:
+		A.bump(save, "poles")
+	if fastest_mine and entrants.size() > 1:
+		A.bump(save, "fastest_laps")
+	if car.hull != null:
+		A.bump(save, "boat_races")
+	if net != null:
+		A.bump(save, "friends_races")
+	if MyTracks.is_mine(track_id):
+		A.bump(save, "my_track_races")
+	if player.position == 1 and entrants.size() > 1 and not player.dnf:
+		if pole and fastest_mine and player.laps_led >= total_laps:
+			A.bump(save, "grand_slams")
+		if player.grid == entrants.size() and entrants.size() >= 12:
+			A.bump(save, "back_wins")
+		if weekend != null and weekend.wetness > 0.5:
+			A.bump(save, "wet_wins")
+		if player.pen_total <= 0.0 and not _hurt:
+			A.bump(save, "clean_wins")
+		if player.stops > 0:
+			A.bump(save, "pit_wins")
+		if String(car.spec.get("body", "")) == "kart":
+			A.bump(save, "kart_wins")
+	var fresh := A.check(save)
+	if not fresh.is_empty():
+		get_tree().create_timer(1.5).timeout.connect(func(): A.toast(self, fresh))
 
 
 ## Simple racecraft: when a slower car is just ahead on a similar line, pull
