@@ -50,7 +50,9 @@ insert into public.min_laps (track, min_ms) values
   ('duinen', 34080), ('caspian', 47760), ('lone_star', 44080), ('red_sea', 49440),
   ('isebay', 46480), ('jiading', 43600), ('kestrel_park', 16480),
   ('pinecrest', 27435), ('harbourline', 36195), ('redrock', 29510),
-  ('lago_brisa', 30000), ('porto_solmar', 30000)
+  ('lago_brisa', 30000), ('porto_solmar', 30000),
+  ('santerno', 42860), ('coral_bay', 49020), ('neon_strip', 49690), ('pearl_coast', 44850),
+  ('tres_volcanes', 43750), ('valles', 38630)
 on conflict (track) do update set min_ms = excluded.min_ms;
 
 -- Nobody reaches the tables directly from the game: only through the

@@ -116,6 +116,7 @@ static func next_reward(save: Node) -> Array:
 const TYPE_NAMES := {
 	"race": "Race", "duel": "Duel", "overtake": "Overtake", "eliminator": "Eliminator",
 	"time_trial": "Time trial", "season": "Championship", "checkpoint": "Checkpoint run",
+	"rally": "Rally stage", "lesson": "Driving school",
 }
 const TYPE_RULES := {
 	"race": "Win for 3 stars, 2nd for 2, 3rd for 1.",
@@ -125,6 +126,8 @@ const TYPE_RULES := {
 	"time_trial": "Your best lap against gold, silver and bronze times.",
 	"season": "A full season: qualifying and six rounds for points.",
 	"checkpoint": "Beat the clock to every gate; each gate tops it up a little less. 1 lap for a star, 1.5 for 2, 2 for 3.",
+	"rally": "One run, from a standing start, against gold, silver and bronze times.",
+	"lesson": "A short drill, scored with a medal.",
 }
 
 ## Time trial: target = a flying lap at the car's limits x factor (gold is

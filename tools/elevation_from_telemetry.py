@@ -40,6 +40,12 @@ EVENTS = {
     "red_sea": "Saudi Arabian Grand Prix",
     "jiading": "Chinese Grand Prix",
     "isebay": "Japanese Grand Prix",
+    "santerno": "Emilia Romagna Grand Prix",
+    "coral_bay": "Miami Grand Prix",
+    "neon_strip": "Las Vegas Grand Prix",
+    "pearl_coast": "Qatar Grand Prix",
+    "tres_volcanes": "Mexico City Grand Prix",
+    "valles": "Spanish Grand Prix",
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRACKS = os.path.join(HERE, "..", "tracks")

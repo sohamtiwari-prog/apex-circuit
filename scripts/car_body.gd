@@ -1429,8 +1429,12 @@ func _road_lights(shape: Dictionary, matte: SurfaceTool, dark: Color) -> void:
 		var w: Dictionary = shape["wing"]
 		var wy: float = float(w["y"]) + FENDER_LIFT
 		MeshKit.airfoil(matte, -w["span"], w["span"], wy, w["z"], w["chord"], 0.12, 0.05, w["aoa"], dark)
+		# Its mounts, from the deck up (tall swan necks on a racing car).
+		var deck := _row_at(shape["body"], float(w["z"]))
+		var base_y: float = float(deck[0]) + float(deck[2]) + FENDER_LIFT * 0.6
+		var h: float = maxf(wy - base_y, 0.2)
 		for sx in [-1.0, 1.0]:
-			MeshKit.box(matte, Vector3(0.04, 0.2, 0.14), Vector3(w["span"] * 0.6 * sx, wy - 0.1, w["z"] - 0.1), dark)
+			MeshKit.box(matte, Vector3(0.04, h, 0.16), Vector3(w["span"] * 0.55 * sx, base_y + h * 0.5 - 0.02, w["z"] - 0.08), dark)
 
 
 
@@ -1637,6 +1641,10 @@ func _road_details(shape: Dictionary, col: Color, dark: Color) -> void:
 	var mr := _row_at(rows, mid_z)
 	for sx in [-1.0, 1.0]:
 		MeshKit.box(matte, Vector3(0.05, 0.06, span), Vector3((float(mr[1]) * 0.96) * sx, float(mr[0]) - float(mr[2]) + 0.02, mid_z), dark)
+	if shape.get("race", false):
+		_race_dress(rows, fr, mr, mid_z, front, dark)
+		_road_lights(shape, matte, dark)
+		return
 	# Number plates: white panels with the car's registration.
 	var plate := _st("matte")
 	var fz := front + 0.005
@@ -1649,6 +1657,33 @@ func _road_details(shape: Dictionary, col: Color, dark: Color) -> void:
 	_plate_text(Vector3(0, fy, fz + 0.012), false)
 	_plate_text(Vector3(0, ry, rz - 0.012), true)
 	_road_lights(shape, matte, dark)
+
+
+## A racing car's dress instead of number plates: a deep splitter with
+## canards, and its race number on a white panel on each door.
+func _race_dress(rows: Array, fr: Array, mr: Array, mid_z: float, front: float, dark: Color) -> void:
+	var matte := _st("matte")
+	var low := float(fr[0]) - float(fr[2]) - 0.02
+	MeshKit.box(matte, Vector3(float(fr[1]) * 2.0, 0.03, 0.3), Vector3(0, low, front - 0.1), dark)
+	for sx in [-1.0, 1.0]:
+		MeshKit.box(matte, Vector3(0.16, 0.012, 0.12), Vector3((float(fr[1]) * 0.95) * sx, float(fr[0]) - 0.02, front - 0.2), dark, Vector3(0, 0, 14.0 * sx))
+	var n := int(spec.get("number", 26))
+	var y := float(mr[0]) + FENDER_LIFT * 0.5
+	var wd := float(mr[1])
+	for sx in [-1.0, 1.0]:
+		MeshKit.box(_st("paint"), Vector3(0.012, 0.34, 0.5), Vector3((wd + 0.012) * sx, y, mid_z + 0.05), Color(0.96, 0.96, 0.95))
+		var l := Label3D.new()
+		l.text = str(n)
+		l.font = UIStyle.world_font("extrabold", true)
+		l.font_size = 150
+		l.pixel_size = 0.0024
+		l.modulate = Color(0.05, 0.05, 0.06)
+		l.outline_size = 0
+		l.position = Vector3((wd + 0.022) * sx, y, mid_z + 0.05)
+		l.rotation.y = PI * 0.5 * sx
+		l.double_sided = false
+		l.visibility_range_end = 45.0
+		add_child(l)
 
 
 func _plate_text(pos: Vector3, rear: bool) -> void:

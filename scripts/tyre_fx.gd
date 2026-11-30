@@ -15,6 +15,9 @@ var _last := {}                  # wheel -> last mark point (Vector3) or null
 var _smoke := {}                 # car -> CPUParticles3D
 var _cars: Array = []
 var camera: Camera3D
+## A rally stage's loose road: every car moving trails a cloud of this
+## colour (dust off gravel, powder off snow). Transparent: none.
+var dust := Color(0, 0, 0, 0)
 
 
 func setup(cars: Array) -> void:
@@ -57,6 +60,10 @@ func _physics_process(_delta: float) -> void:
 					smoking = true
 			else:
 				_last[w] = null
+		if dust.a > 0.0 and near and c.linear_velocity.length() > 7.0:
+			for w in c.rear_wheels:
+				if w.in_contact and w.surface == 0:
+					smoking = true
 		if near or _smoke.has(c):
 			_set_smoke(c, smoking and near)
 
@@ -133,8 +140,11 @@ func _make_smoke(c: RaceCar) -> CPUParticles3D:
 	grow.add_point(Vector2(1, 2.6))
 	p.scale_amount_curve = grow
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.92, 0.92, 0.94, 0.55))
-	ramp.set_color(1, Color(0.85, 0.86, 0.9, 0.0))
+	ramp.set_color(0, Color(0.92, 0.92, 0.94, 0.55) if dust.a <= 0.0 else dust)
+	ramp.set_color(1, Color(0.85, 0.86, 0.9, 0.0) if dust.a <= 0.0 else Color(dust, 0.0))
+	if dust.a > 0.0:
+		p.amount = 40
+		p.lifetime = 1.8
 	p.color_ramp = ramp
 	p.position = Vector3(0, 0.25, float(c.spec["wheel_rear_z"]))
 	c.add_child(p)

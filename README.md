@@ -7,7 +7,8 @@ Grand Prix tracks follow real circuit layouts under fictional names.
 
 ## Cars and tracks
 
-Five classes, the ladder a driver climbs, each with ten fictional teams:
+Five classes, the ladder a driver climbs, each with ten fictional teams,
+plus two cars beside it (GT racing and rally):
 
 | Car | Class | Power, weight | Top speed |
 |---|---|---|---|
@@ -16,6 +17,13 @@ Five classes, the ladder a driver climbs, each with ten fictional teams:
 | **Apex J3** | F3-class single-seater | 380 hp, 675 kg | 280 km/h |
 | **Apex J2** | F2-class single-seater | 620 hp, 795 kg | 325 km/h |
 | **Apex GP-26** | current F1 car | 1000 hp, 800 kg | 342 km/h |
+| **Apex GT3** | GT3-class racing car (closed wheels, big wing, ABS and TC as in the class) | 550 hp, 1300 kg | 290 km/h |
+| **Apex Rallye** | four-wheel-drive rally car (45/55 drive split, long soft springs, gravel tyres) | 300 hp, 1230 kg | 200 km/h |
+
+The GT3 races on every circuit (Quick race, time trial, with friends, and a
+six-round GT Championship); it's heavier and softer than the single-seaters,
+moves about under braking and slides more. The rally car is for the rally
+stages (below), and drives on the circuits too.
 
 Each has its own handling, grip, aero, gearing and engine note (from the
 kart's two-stroke buzz to the GP car's scream). The one other car is the Safety Car, a
@@ -44,6 +52,12 @@ airfoil wings, lathed tyres). Names and teams are fictional.
 | **Red Sea Street Circuit** | the Saudi Arabian night race | 6.18 km |
 | **Ise Bay Circuit** | the Japanese GP venue (figure of eight, with its bridge) | 5.81 km |
 | **Jiading International Circuit** | the Chinese GP venue | 5.45 km |
+| **Coral Bay Autodrome** | the Miami GP venue | 5.40 km |
+| **Autodromo del Santerno** | the Imola GP venue | 4.89 km |
+| **Circuit del Vallès** | the Spanish GP venue | 4.66 km |
+| **Autódromo Tres Volcanes** | the Mexico City GP venue | 4.29 km |
+| **Neon Strip Circuit** | the Las Vegas night race | 6.21 km |
+| **Pearl Coast International Circuit** | the Qatar GP venue (under lights) | 5.41 km |
 | **Kestrel Park** | original club circuit | 2.06 km |
 
 Karts race on three original kart circuits (narrow, tight, a tighter grid
@@ -299,6 +313,22 @@ other's ranks in the lobby.
 - **Highlights**: the replay as a reel: the start, overtakes, contacts and
   the finish, each from a few seconds before, one after another (in the
   replay, **Highlights** skips to the next one).
+
+## Rally
+
+**Rally** on the home screen: six stages on narrow loose roads, one car at a
+time against the clock, from a standing start, one run, for up to 3 stars
+each: Forest Sprint and Pine Ridge (gravel through the forest), Red Canyon
+(gravel in the desert), Frozen Lake and Glacier Pass (snow), Midnight Forest
+(gravel at night). Each stage is made from a seed the way a track you draw
+is built (a winding ring wobbled into hairpins and fast sections, checked
+like a drawn track, its own hills and landscape: `scripts/rally.gd`). On
+gravel a car has 72% of its tarmac grip, on snow 52% (the computer drivers
+plan for it too); the road has no kerbs or lines, there's no pit lane, and
+every car trails dust or snow. Star times come from the stage driven at the
+car's limit on that surface. Going wide doesn't void a run.
+(tests/rally_test.gd: every stage builds, the computer gets round on the
+road in a starred time.)
 
 ## Photo mode and clips
 

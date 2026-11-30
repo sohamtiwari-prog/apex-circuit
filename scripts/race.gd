@@ -227,7 +227,7 @@ func _ready() -> void:
 		track_id = String(event["track"])
 		car_id = String(event["car"])
 		total_laps = int(event["laps"])
-		mode = "time_trial" if ev_type in ["time_trial", "checkpoint", "lesson"] else "race"
+		mode = "time_trial" if ev_type in ["time_trial", "checkpoint", "lesson", "rally"] else "race"
 		forced = event.get("assists", {})
 		if event.has("tod"):
 			_tod = String(event["tod"])
@@ -265,6 +265,8 @@ func _ready() -> void:
 			_spawn_opponents(team)
 		if ev_type == "time_trial":
 			tt_targets = Career.lap_targets(track, CarSpecs.get_spec(car_id))
+		elif ev_type == "rally":
+			tt_targets = Rally.targets(track, CarSpecs.get_spec(car_id), track.road_grip)
 	_apply_assists()
 
 	audio = CarAudio.new()
@@ -280,6 +282,10 @@ func _ready() -> void:
 	tyre_fx = TyreFX.new()
 	add_child(tyre_fx)
 	tyre_fx.camera = cam
+	if track.surface == "gravel":
+		tyre_fx.dust = Color(0.62, 0.52, 0.38, 0.5) if track.style != "desert" else Color(0.8, 0.6, 0.42, 0.5)
+	elif track.surface == "snow":
+		tyre_fx.dust = Color(0.95, 0.97, 1.0, 0.6)
 	var all_cars: Array = []
 	for e in entrants:
 		all_cars.append(e.car)
@@ -688,6 +694,8 @@ func _restart() -> void:
 		title = "Checkpoint run"
 	elif ev_type == "lesson":
 		title = "Driving school"
+	elif ev_type == "rally":
+		title = "Rally stage, %s" % Rally.SURFACE_NAMES.get(track.surface, "gravel").to_lower()
 	elif not event.is_empty():
 		title = "%s: %s" % [Career.TYPE_NAMES.get(ev_type, "Race"), title]
 	if not tt_targets.is_empty():
@@ -1255,7 +1263,7 @@ func _physics_process(delta: float) -> void:
 			_checkpoint_over()
 		else:
 			hud.set_clock(cp_left)
-	if mode == "time_trial" and state == State.RACING and lat > invalid_limit and lap_valid and lesson == null:
+	if mode == "time_trial" and state == State.RACING and lat > invalid_limit and lap_valid and lesson == null and ev_type != "rally":
 		lap_valid = false
 		hud.show_warning("Track limits: lap invalidated", 2.5)
 
@@ -1581,7 +1589,7 @@ func _complete_lap(e: Entrant) -> void:
 	if mode == "race" and e.lap >= total_laps:
 		e.finished = true
 		e.finish_time = race_time
-	if ev_type == "time_trial" and e.is_player and e.lap >= total_laps:
+	if (ev_type == "time_trial" or ev_type == "rally") and e.is_player and e.lap >= total_laps:
 		e.finished = true
 		e.finish_time = race_time
 	if e.finished and (net == null or Net.is_host()):
@@ -1698,7 +1706,7 @@ func _player_finished() -> void:
 		autopilot = AIDriver.new()
 		autopilot.speed_cap = 30.0
 		_cooldown_pilot = true
-	if ev_type == "time_trial":
+	if ev_type == "time_trial" or ev_type == "rally":
 		hud.show_center("")
 	elif ev_type == "checkpoint":
 		hud.show_center("Time's up")
@@ -1721,13 +1729,13 @@ func _show_results() -> void:
 		return
 	_results_shown = true
 	hud.show_center("")
-	if ev_type != "time_trial" and ev_type != "checkpoint":
+	if ev_type != "time_trial" and ev_type != "checkpoint" and ev_type != "rally" and ev_type != "lesson":
 		if net == null or Net.is_host():
 			_update_positions()
 		save.record_race(track_id, car_id, player.position, entrants.size())
 	var rows := result_rows()
 	var fastest: Entrant = _fastest_lap()
-	if ev_type != "time_trial" and ev_type != "checkpoint" and ev_type != "lesson":
+	if ev_type != "time_trial" and ev_type != "checkpoint" and ev_type != "lesson" and ev_type != "rally":
 		_count_feats(fastest == player)
 	var rank := _award_rank(fastest == player)
 	var watch := func(): watch_replay(false)
@@ -1852,7 +1860,7 @@ func _settle_rewards() -> Dictionary:
 	if not event.has("id") or String(event["id"]) == "":
 		return {}
 	var stars := 0
-	if ev_type == "time_trial":
+	if ev_type == "time_trial" or ev_type == "rally":
 		stars = Career.stars_for_lap(player.best_lap, tt_targets)
 	else:
 		stars = Career.stars_for_position(ev_type, player.position)

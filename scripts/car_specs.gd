@@ -9,7 +9,7 @@ extends RefCounted
 ## liveries. The career climbs it (scripts/career.gd). The safety car
 ## (scripts/safety_car.gd) is the one other car, a road car.
 
-const CATALOG := ["kart", "f4", "f3", "f2", "gp26"]
+const CATALOG := ["kart", "f4", "f3", "f2", "gp26", "gt3", "rally"]
 ## The powerboats (their own section of the game, racing on the water).
 const BOATS := ["h1"]
 const SAFETY_CAR := "vanta_gt"
@@ -70,6 +70,10 @@ static func teams_for(car_id: String) -> Array:
 			return KART_TEAMS
 		"h1":
 			return BOAT_TEAMS
+		"gt3":
+			return GT_TEAMS
+		"rally":
+			return RALLY_TEAMS
 	return TEAMS
 
 
@@ -122,6 +126,28 @@ const BOAT_TEAMS := [
 	{"id": "harbourmaster", "name": "Harbourmaster", "base": Color(0.1, 0.12, 0.2), "accent": Color(0.95, 0.3, 0.1), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.95, 0.3, 0.1)},
 	{"id": "seaglass", "name": "Seaglass Team", "base": Color(0.55, 0.85, 0.75), "accent": Color(0.05, 0.25, 0.25), "stripe": Color(0.05, 0.25, 0.25), "helmet": Color(0.05, 0.25, 0.25)},
 ]
+## GT teams: closed-wheel racers, side by side with the single-seater ladder.
+const GT_TEAMS := [
+	{"id": "veloce", "name": "Veloce Corse", "base": Color(0.82, 0.04, 0.06), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.82, 0.04, 0.06)},
+	{"id": "silverline", "name": "Silverline GT", "base": Color(0.78, 0.8, 0.83), "accent": Color(0.0, 0.55, 0.55), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.78, 0.8, 0.83)},
+	{"id": "ironhorse", "name": "Ironhorse Racing", "base": Color(0.06, 0.06, 0.07), "accent": Color(1.0, 0.82, 0.0), "stripe": Color(1.0, 0.82, 0.0), "helmet": Color(1.0, 0.82, 0.0)},
+	{"id": "kobalt", "name": "Kobalt Werks", "base": Color(0.05, 0.25, 0.7), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(0.9, 0.1, 0.15), "helmet": Color(0.95, 0.95, 0.97)},
+	{"id": "papaya", "name": "Papaya Sport", "base": Color(1.0, 0.5, 0.05), "accent": Color(0.06, 0.1, 0.2), "stripe": Color(0.2, 0.65, 1.0), "helmet": Color(1.0, 0.5, 0.05)},
+	{"id": "britishgreen", "name": "Hartwell GT", "base": Color(0.02, 0.28, 0.18), "accent": Color(0.85, 0.95, 0.2), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.02, 0.28, 0.18)},
+	{"id": "solstice", "name": "Solstice Racing", "base": Color(1.0, 0.85, 0.1), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.9, 0.1, 0.1), "helmet": Color(1.0, 0.85, 0.1)},
+	{"id": "glacier", "name": "Glacier Motorsport", "base": Color(0.93, 0.95, 0.98), "accent": Color(0.1, 0.3, 0.85), "stripe": Color(0.1, 0.3, 0.85), "helmet": Color(0.1, 0.3, 0.85)},
+	{"id": "amethyst", "name": "Amethyst GT", "base": Color(0.4, 0.12, 0.62), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(1.0, 0.4, 0.7), "helmet": Color(0.95, 0.95, 0.97)},
+	{"id": "rally_red", "name": "Rossa Strada", "base": Color(0.95, 0.95, 0.97), "accent": Color(0.85, 0.05, 0.1), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.85, 0.05, 0.1)},
+]
+## Rally teams.
+const RALLY_TEAMS := [
+	{"id": "nordic", "name": "Nordic Rally Team", "base": Color(0.93, 0.95, 0.98), "accent": Color(0.05, 0.25, 0.75), "stripe": Color(0.9, 0.1, 0.15), "helmet": Color(0.05, 0.25, 0.75)},
+	{"id": "gravelworks", "name": "Gravelworks", "base": Color(0.1, 0.1, 0.12), "accent": Color(1.0, 0.45, 0.05), "stripe": Color(1.0, 0.45, 0.05), "helmet": Color(1.0, 0.45, 0.05)},
+	{"id": "fjord", "name": "Fjord Motorsport", "base": Color(0.05, 0.3, 0.65), "accent": Color(1.0, 0.85, 0.1), "stripe": Color(1.0, 0.85, 0.1), "helmet": Color(1.0, 0.85, 0.1)},
+	{"id": "sierra", "name": "Sierra Rallye", "base": Color(0.85, 0.08, 0.1), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.95, 0.95, 0.97)},
+	{"id": "kodiak", "name": "Kodiak Rally", "base": Color(0.0, 0.45, 0.32), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(0.95, 0.75, 0.1), "helmet": Color(0.0, 0.45, 0.32)},
+	{"id": "dune", "name": "Dune Raiders", "base": Color(0.95, 0.78, 0.45), "accent": Color(0.35, 0.15, 0.05), "stripe": Color(0.35, 0.15, 0.05), "helmet": Color(0.35, 0.15, 0.05)},
+]
 const KART_TEAMS := [
 	{"id": "bolt", "name": "Bolt Kart", "base": Color(1.0, 0.82, 0.0), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(1.0, 0.82, 0.0)},
 	{"id": "torque", "name": "Torque Kart", "base": Color(0.9, 0.08, 0.08), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.95, 0.95, 0.97)},
@@ -154,13 +180,19 @@ static func get_spec(id: String, team_index := 0) -> Dictionary:
 			s = kart()
 		"h1":
 			s = h1()
+		"gt3":
+			s = gt3()
+		"rally":
+			s = rally()
 		_:
 			s = gp26()
-	if s["body"] in ["gp", "kart", "boat"]:
+	if s["body"] in ["gp", "kart", "boat"] or String(s["id"]) in ["gt3", "rally"]:
 		var t := team(team_index, String(s["id"]))
 		s["livery"] = t
 		s["team_name"] = t["name"]
 		s["color"] = t["base"]
+		if s["body"] == "road":
+			s["accent"] = t["accent"]
 	_derive(s)
 	return s
 
@@ -667,6 +699,80 @@ static func vanta_gt() -> Dictionary:
 			"headlights": [Vector3(0.62, -0.03, 2.02)], "light_size": Vector3(0.2, 0.05, 0.1),
 			"tail_bar": true, "wing": {"z": -2.0, "y": 0.33, "span": 0.78, "chord": 0.3, "aoa": 10.0},
 			"intakes": true,
+		},
+	})
+
+
+# ------------------------------------------------------------ GT
+
+## A GT3-class racing car: a supercar's shape, wide and low, with a big rear
+## wing and a splitter; ~550 hp, 1300 kg with driver, about 60% of its
+## weight in downforce at 250 km/h, ABS and traction control as in the real
+## class, a six-speed sequential. Heavier and softer than the single-seaters:
+## it moves about under braking and slides more.
+static func gt3() -> Dictionary:
+	return _road_defaults({
+		"id": "gt3", "name": "Apex GT3", "series": "GT",
+		"desc": "GT3 racing car · 550 hp · 1300 kg · 290 km/h",
+		"color": Color(0.82, 0.04, 0.06),
+		"mass": 1300.0, "power": 410000.0, "max_drive_force": 9800.0,
+		"drag": 0.74, "downforce": 1.65, "downforce_balance": -0.25,
+		"brake_base": 12.0, "brake_aero": 0.0016, "brake_max": 22.0,
+		"wheel_front_z": 1.36, "wheel_rear_z": -1.36, "track_front": 0.86, "track_rear": 0.87,
+		"radius_front": 0.34, "radius_rear": 0.35, "tyre_width_front": 0.31, "tyre_width_rear": 0.34,
+		"grip_front": 2.05, "grip_rear": 2.2,
+		"com": Vector3(0, -0.24, -0.1),
+		"collision": [[Vector3(2.0, 0.5, 4.6), Vector3(0, -0.07, 0)], [Vector3(1.3, 0.35, 1.9), Vector3(0, 0.36, -0.3)]],
+		"redline": 8800.0, "idle_rpm": 1100.0, "peak_rpm": 7600.0, "top_kmh": 292.0, "first_kmh": 105.0,
+		"gear_count": 6, "shift_time": 0.07,
+		"cylinders": 8, "engine_base_hz": 210.0, "engine_tone": "v8flat",
+		"steer_low": 0.5, "susp_hz": 3.0, "susp_damping": 0.65, "arb_front": 0.75, "arb_rear": 0.5, "brake_bias": 0.6,
+		"chase_dist": 6.2, "chase_height": 1.8,
+		"shape": {
+			"body": [[2.32, -0.24, 0.8, 0.08, 2.6], [2.05, -0.17, 0.95, 0.16, 3.0], [1.62, -0.1, 1.0, 0.22, 3.4],
+				[1.2, -0.09, 1.0, 0.24, 3.4], [0.6, -0.1, 0.95, 0.23, 3.4], [0.0, -0.08, 0.97, 0.26, 3.4],
+				[-0.7, -0.04, 1.02, 0.29, 3.4], [-1.4, -0.02, 1.02, 0.29, 3.4], [-1.95, -0.04, 0.95, 0.26, 3.2], [-2.3, -0.06, 0.84, 0.2, 3.0]],
+			"cabin": [[1.0, 0.16, 0.5, 0.02, 2.4], [0.6, 0.29, 0.58, 0.14, 2.4], [0.05, 0.34, 0.58, 0.18, 2.4],
+				[-0.55, 0.32, 0.56, 0.16, 2.4], [-1.15, 0.22, 0.5, 0.08, 2.4], [-1.55, 0.15, 0.46, 0.02, 2.4]],
+			"headlights": [Vector3(0.64, -0.05, 2.08)], "light_size": Vector3(0.2, 0.05, 0.1),
+			"tail_bar": true, "wing": {"z": -2.12, "y": 0.62, "span": 0.98, "chord": 0.34, "aoa": 13.0},
+			"intakes": true, "two_tone": true, "race": true,
+		},
+	})
+
+
+## A rally car: a small four-wheel-drive hatchback on gravel tyres, ~300 hp,
+## 1230 kg, long soft suspension, the drive split 45/55 front to rear, and
+## tyres that keep a share of their grip well past the peak (they slide
+## progressively on loose surfaces). For the rally stages (scripts/rally.gd).
+static func rally() -> Dictionary:
+	return _road_defaults({
+		"id": "rally", "name": "Apex Rallye", "series": "Rally",
+		"desc": "Rally car · 300 hp · 1230 kg · 4WD · 200 km/h",
+		"color": Color(0.93, 0.95, 0.98),
+		"mass": 1230.0, "power": 220000.0, "max_drive_force": 9500.0,
+		"drag": 1.1, "downforce": 0.45, "downforce_balance": -0.15, "drive_front": 0.45,
+		"brake_base": 10.5, "brake_max": 11.5,
+		"wheel_front_z": 1.25, "wheel_rear_z": -1.25, "track_front": 0.8, "track_rear": 0.8,
+		"radius_front": 0.33, "radius_rear": 0.33, "tyre_width_front": 0.22, "tyre_width_rear": 0.22,
+		"wheel_y": 0.12, "rest_length": 0.32, "travel": 0.26,
+		"grip_front": 1.95, "grip_rear": 2.05, "slip_peak_front": 8.5, "slip_peak_rear": 7.5,
+		"susp_hz": 1.9, "susp_damping": 0.55, "arb_front": 0.5, "arb_rear": 0.35, "brake_bias": 0.6,
+		"com": Vector3(0, -0.12, 0.15),
+		"collision": [[Vector3(1.75, 0.6, 3.9), Vector3(0, 0.0, 0)], [Vector3(1.3, 0.45, 2.4), Vector3(0, 0.5, -0.2)]],
+		"redline": 7500.0, "idle_rpm": 1000.0, "peak_rpm": 6000.0, "top_kmh": 200.0, "first_kmh": 70.0,
+		"gear_count": 5, "shift_time": 0.08,
+		"cylinders": 4, "engine_base_hz": 160.0, "engine_tone": "v8flat",
+		"chase_dist": 5.6, "chase_height": 1.9,
+		"shape": {
+			"body": [[1.98, -0.12, 0.78, 0.14, 2.6], [1.75, -0.05, 0.88, 0.22, 3.0], [1.35, 0.0, 0.92, 0.26, 3.4],
+				[0.9, 0.0, 0.93, 0.27, 3.4], [0.3, 0.0, 0.92, 0.27, 3.4], [-0.3, 0.02, 0.92, 0.28, 3.4],
+				[-0.9, 0.03, 0.93, 0.28, 3.4], [-1.4, 0.03, 0.92, 0.27, 3.2], [-1.8, 0.02, 0.86, 0.24, 3.0], [-1.95, 0.0, 0.78, 0.2, 2.8]],
+			"cabin": [[1.05, 0.32, 0.62, 0.02, 2.4], [0.7, 0.5, 0.66, 0.16, 2.6], [0.2, 0.6, 0.66, 0.2, 2.6],
+				[-0.4, 0.6, 0.65, 0.2, 2.6], [-1.0, 0.57, 0.62, 0.18, 2.6], [-1.5, 0.5, 0.58, 0.14, 2.4], [-1.7, 0.32, 0.55, 0.02, 2.4]],
+			"headlights": [Vector3(0.6, 0.05, 1.86)], "light_size": Vector3(0.18, 0.07, 0.08),
+			"tail_bar": true, "wing": {"z": -1.62, "y": 0.86, "span": 0.66, "chord": 0.24, "aoa": 8.0},
+			"two_tone": true, "race": true,
 		},
 	})
 

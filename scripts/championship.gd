@@ -20,8 +20,10 @@ const CLASSES := [
 		"rounds": ["desert", "silvermoor", "styria", "pannonia", "ardennes", "brianza"]},
 	{"id": "f2", "name": "F2 Championship", "cars": ["f2"], "field": 20, "laps": 3, "skill": 0.94,
 		"rounds": ["desert", "jiading", "riviera", "lakeside", "marina", "gulf"]},
+	{"id": "gt", "name": "GT Championship", "cars": ["gt3"], "field": 16, "laps": 4, "skill": 0.93,
+		"rounds": ["valles", "santerno", "ardennes", "silvermoor", "lone_star", "pearl_coast"]},
 	{"id": "gp", "name": "Grand Prix World Championship", "cars": ["gp26"], "field": 20, "laps": 3, "skill": 0.95,
-		"rounds": ["lakeside", "jiading", "isebay", "desert", "red_sea", "riviera", "ile_royale", "styria", "silvermoor", "ardennes", "pannonia", "duinen", "brianza", "caspian", "marina", "lone_star", "entrelagos", "gulf"]},
+		"rounds": ["lakeside", "jiading", "isebay", "desert", "red_sea", "coral_bay", "santerno", "riviera", "valles", "ile_royale", "styria", "silvermoor", "ardennes", "pannonia", "duinen", "brianza", "caspian", "marina", "lone_star", "tres_volcanes", "entrelagos", "neon_strip", "pearl_coast", "gulf"]},
 ]
 
 
@@ -38,7 +40,8 @@ static func open_classes(save: Node) -> Array:
 	var out := []
 	for c in CLASSES:
 		var si := Career.series_index(String(c["id"]))
-		if si < 0 or Career.is_open(save, si):
+		# (A class beside the ladder, GT: open once you're out of karting.)
+		if (si < 0 and Career.reached(save) >= 1) or (si >= 0 and Career.is_open(save, si)):
 			out.append(c)
 	return out
 

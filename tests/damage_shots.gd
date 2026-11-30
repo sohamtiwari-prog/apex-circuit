@@ -19,10 +19,10 @@ func _run() -> void:
 	fl.position.y = -0.43
 	world.add_child(fl)
 	var cars: Array = []
-	var specs := [["gp26", 0], ["gp26", 1], ["gp26", 2], ["f3", 1]]
+	var specs := [["gp26", 0], ["gp26", 1], ["gp26", 2], ["f3", 1]] if OS.get_cmdline_user_args().size() < 2 else [["gt3", 0], ["gt3", 0], ["gt3", 0], ["gt3", 0]]
 	for k in specs.size():
 		var c := RaceCar.new()
-		c.setup(CarSpecs.get_spec(specs[k][0], k))
+		c.setup(CarSpecs.get_spec(specs[k][0], k * (3 if specs[k][0] == "gt3" else 1)))
 		world.add_child(c)
 		c.freeze = true
 		c.global_position = Vector3(k * 4.0, 0, 0)

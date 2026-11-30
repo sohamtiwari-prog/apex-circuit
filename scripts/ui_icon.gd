@@ -137,6 +137,14 @@ func _draw() -> void:
 			_line([[10, 36], [34, 36], [41, 31], [41, 24], [35, 20], [27, 22], [22, 16], [24, 9], [17, 6], [9, 10],
 				[6, 20], [6, 31], [10, 36]], colour, 4.2)
 			_rect(19, 32, 3, 8, acc)
+		"rally":
+			# A rally car's front, sliding: wheels, a roof, a dust cloud.
+			_poly([[6, 30], [10, 20], [18, 14], [32, 14], [38, 20], [42, 30], [42, 34], [6, 34]])
+			_poly([[14, 20], [19, 15.5], [31, 15.5], [35, 20]], acc if accent.a > 0.0 else Color(1, 1, 1, 0.9))
+			_circle(13, 35, 4.2)
+			_circle(35, 35, 4.2)
+			_circle(4, 40, 3.0, Color(colour, 0.5))
+			_circle(9, 42, 2.4, Color(colour, 0.35))
 		"cone":
 			# A traffic cone: the driving school.
 			_poly([[20, 8], [28, 8], [37, 38], [11, 38]])

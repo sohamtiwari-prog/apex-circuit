@@ -100,7 +100,7 @@ func _build_setup() -> void:
 		var is_open := open.has(c)
 		var sub := "%s, %d cars" % [" or ".join(cars), int(c.get("field", 20))]
 		if not is_open:
-			sub = "Locked: get promoted to %s in the career" % String(Career.SERIES[maxi(Career.series_index(id), 0)]["name"])
+			sub = "Locked: get promoted to %s in the career" % String(Career.SERIES[Career.series_index(id) if Career.series_index(id) >= 0 else 1]["name"])
 		var b := UIStyle.tile(String(c["name"]), sub, func():
 			_pick_class = id
 			_laps = int(Championship.class_info(id).get("laps", 3))

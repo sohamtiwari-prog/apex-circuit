@@ -72,6 +72,8 @@ static func ids() -> Array:
 static func get_track(id: String) -> Dictionary:
 	if extra.has(id):
 		return extra[id]
+	if Rally.is_stage(id):
+		return Rally.track_of(id)
 	for t in all():
 		if String(t["id"]) == id:
 			return t
@@ -131,8 +133,11 @@ static func entry(id: String) -> Dictionary:
 		return {}
 	var style := String(t.get("style", "park"))
 	var tod := String(t.get("tod", "day"))
+	var desc := "Your track · %s · %s" % [STYLE_NAMES.get(style, "Parkland"), String(HILL_NAMES[clampi(int(t.get("hills", 0)), 0, 3)]).to_lower()]
+	if t.has("surface"):
+		desc = "Rally stage · %s · %s" % [Rally.SURFACE_NAMES.get(String(t["surface"]), "Gravel"), String(HILL_NAMES[clampi(int(t.get("hills", 0)), 0, 3)]).to_lower()]
 	return {"id": id, "name": String(t.get("name", "My track")),
-		"desc": "Your track · %s · %s" % [STYLE_NAMES.get(style, "Parkland"), String(HILL_NAMES[clampi(int(t.get("hills", 0)), 0, 3)]).to_lower()],
+		"desc": desc,
 		"style": style, "night": tod == "night", "tod": tod, "custom": true}
 
 

@@ -110,6 +110,7 @@ var _travel := 0.15
 var _wheelbase := 2.7
 var _corner_mass := 300.0
 var _brake_bias := 0.6
+var _drive_front := 0.0               # share of the drive to the front wheels (four-wheel drive)
 var _cal_speeds := PackedFloat32Array()
 var _cal_angles: Array = []          # per calibration speed: angle for grip share 0, 0.05 .. 1
 var fixed_steer := INF               # radians (+ = left); calibration tools only
@@ -174,6 +175,7 @@ func _ready() -> void:
 	_rest = spec["rest_length"]
 	_travel = spec["travel"]
 	_brake_bias = spec["brake_bias"]
+	_drive_front = float(spec.get("drive_front", 0.0))
 	var cal := steer_calibration(String(spec["id"]))
 	if not cal.is_empty() and not spec.get("no_steer_cal", false):
 		_cal_speeds = PackedFloat32Array(cal["speeds"])
@@ -625,7 +627,9 @@ func _simulate_wheels(delta: float, drive_force: float, brake_force: float) -> v
 		var fx := 0.0
 		var demand := 0.0
 		if not front:
-			fx += drive_force * 0.5
+			fx += drive_force * 0.5 * (1.0 - _drive_front)
+		elif _drive_front > 0.0:
+			fx += drive_force * 0.5 * _drive_front
 		if brake_force > 0.0:
 			var share := _brake_bias if front else 1.0 - _brake_bias
 			var fb := brake_force * share * 0.5
@@ -634,7 +638,8 @@ func _simulate_wheels(delta: float, drive_force: float, brake_force: float) -> v
 			else:
 				fx -= signf(vx) * fb
 		demand = absf(fx) / maxf(cap, 1.0)
-		var assisted := (traction_control and not front and brake_force <= 0.0) or (abs_enabled and brake_force > 0.0)
+		var driven := not front or _drive_front > 0.0
+		var assisted := (traction_control and driven and brake_force <= 0.0) or (abs_enabled and brake_force > 0.0)
 		if assisted:
 			# Cornering keeps priority: drive gets what's left; brakes always get 35%.
 			var floor_share := 0.35 if brake_force > 0.0 else 0.08

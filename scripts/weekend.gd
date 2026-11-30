@@ -291,7 +291,7 @@ func physics(delta: float) -> void:
 		if racing and race.mode == "race":
 			# (Not in a time trial: lap after lap on the same tyres, no stops.)
 			e.wear = minf(e.wear + Tyres.wear(e.compound, v * delta, c.tyre_slip, wetness) * float(c.spec.get("wear_mul", 1.0)), 1.0)
-		c.grip_scale = Tyres.grip(e.compound, e.wear, wetness)
+		c.grip_scale = Tyres.grip(e.compound, e.wear, wetness) * track.road_grip
 		if e.ai != null:
 			e.ai.grip_scale = c.grip_scale
 		elif e.is_player and race.autopilot != null:

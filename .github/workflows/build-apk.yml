@@ -110,6 +110,9 @@ jobs:
       - name: Achievements and stats
         run: bash .github/run_test.sh res://tests/achievements_test.gd
 
+      - name: Rally stages (gravel and snow, the computer gets round each)
+        run: bash .github/run_test.sh res://tests/rally_test.gd
+
       - name: Every car performs and laps cleanly
         run: bash .github/run_test.sh res://tests/cars_test.gd
 

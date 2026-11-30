@@ -38,7 +38,11 @@ func _run() -> void:
 	root.add_child(ground)
 	var specs = load("res://scripts/car_specs.gd")
 	var out := {}
-	for id in specs.CATALOG + [specs.SAFETY_CAR]:
+	# Only some cars (the others kept as they are): -- id [id ...]
+	var only := Array(OS.get_cmdline_user_args())
+	if not only.is_empty() and FileAccess.file_exists("res://data/steer_cal.json"):
+		out = JSON.parse_string(FileAccess.get_file_as_string("res://data/steer_cal.json"))
+	for id in (only if not only.is_empty() else specs.CATALOG + [specs.SAFETY_CAR]):
 		var spec: Dictionary = specs.get_spec(id, 0)
 		spec["no_steer_cal"] = true
 		var max_angle: float = spec["steer_low"]

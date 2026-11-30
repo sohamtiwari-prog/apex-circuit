@@ -33,6 +33,8 @@ STYLE = {"silvermoor": "park", "brianza": "park", "ardennes": "forest", "riviera
          "ile_royale": "park", "marina": "city", "pannonia": "park", "gulf": "desert",
          "lakeside": "park", "duinen": "park", "caspian": "city", "lone_star": "park", "red_sea": "city",
          "jiading": "park", "isebay": "park",
+         "santerno": "forest", "coral_bay": "city", "neon_strip": "city", "pearl_coast": "desert",
+         "tres_volcanes": "park", "valles": "park",
          "pinecrest": "forest", "harbourline": "city", "redrock": "desert"}
 # Rolling-hill height far from the track, and how far out it builds up.
 HILLS = {"park": 7.0, "forest": 16.0, "desert": 3.0, "city": 3.0}

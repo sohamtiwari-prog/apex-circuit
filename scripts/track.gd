@@ -37,6 +37,12 @@ const CATALOG := [
 	{"id": "red_sea", "name": "Red Sea Street Circuit", "desc": "Saudi Arabia · 6.18 km · fastest streets, under the lights", "style": "city", "night": true},
 	{"id": "isebay", "name": "Ise Bay Circuit", "desc": "Japan · 5.81 km · figure of eight: the esses, over the bridge, 130R", "style": "park"},
 	{"id": "jiading", "name": "Jiading International Circuit", "desc": "China · 5.45 km · the snail, then a 1.2 km straight", "style": "park"},
+	{"id": "coral_bay", "name": "Coral Bay Autodrome", "desc": "Miami · 5.40 km · round the stadium, a tight chicane by the marina", "style": "city"},
+	{"id": "santerno", "name": "Autodromo del Santerno", "desc": "Italy · 4.89 km · old school, up and down by the river", "style": "forest"},
+	{"id": "valles", "name": "Circuit del Vallès", "desc": "Spain · 4.66 km · every kind of corner, the test track", "style": "park"},
+	{"id": "tres_volcanes", "name": "Autódromo Tres Volcanes", "desc": "Mexico · 4.29 km · thin air, a huge straight, through the stadium", "style": "park"},
+	{"id": "neon_strip", "name": "Neon Strip Circuit", "desc": "Las Vegas · 6.21 km · night race down the boulevard", "style": "city", "night": true},
+	{"id": "pearl_coast", "name": "Pearl Coast International Circuit", "desc": "Qatar · 5.41 km · fast sweepers under the lights", "style": "desert", "night": true},
 	{"id": "kestrel_park", "name": "Kestrel Park", "desc": "Original club circuit · 2.06 km", "style": "park"},
 	# Kart circuits: narrow, short, tight; the karting series races here (and
 	# only karts do).
@@ -64,6 +70,10 @@ var track_name := "Kestrel Park"
 var road_half := 6.5          # half the asphalt width
 var wall_offset := 19.0
 var style := "park"             # park, forest, city, desert
+## The road: "asphalt", or a rally stage's "gravel" or "snow" (scripts/rally.gd),
+## with that share of the tyres' grip.
+var surface := "asphalt"
+var road_grip := 1.0
 
 var points := PackedVector3Array()
 var tangents := PackedVector3Array()
@@ -527,6 +537,8 @@ func _sample_control(layout: Array) -> void:
 ## of its own, with a landscape made to fit (with_terrain).
 func _load_custom(t: Dictionary, with_terrain: bool) -> void:
 	track_name = String(t.get("name", "My track"))
+	surface = String(t.get("surface", "asphalt"))
+	road_grip = float(Rally.ROAD_GRIP.get(surface, 1.0))
 	road_half = MyTracks.half_width(t)
 	wall_offset = MyTracks.wall_offset(t)
 	_sample_control(MyTracks.control(t))
@@ -996,6 +1008,8 @@ func _noise_texture(freq: float, dark: Color, light: Color) -> NoiseTexture2D:
 # ------------------------------------------------------------ ground
 
 func _ground_color() -> Color:
+	if surface == "snow":
+		return Color(0.86, 0.89, 0.93)
 	match style:
 		"desert":
 			return Color(0.78, 0.62, 0.42)
@@ -1275,6 +1289,11 @@ func _build_terrain(mat: Material) -> void:
 
 func _kerb_mask() -> Array[bool]:
 	var n := points.size()
+	if surface != "asphalt":
+		var none: Array[bool] = []
+		none.resize(n)
+		none.fill(false)
+		return none
 	var raw: Array[bool] = []
 	raw.resize(n)
 	for i in range(n):
@@ -1394,7 +1413,7 @@ func _derive_runoff() -> void:
 		runoff_type[side].resize(n)
 		runoff_type[side].fill(RUNOFF_NONE)
 	runoff_width = clampf(wall_offset - road_half - KERB_W - 3.0, 0.0, 16.0)
-	if style == "city" or runoff_width < 3.0:
+	if style == "city" or runoff_width < 3.0 or surface != "asphalt":
 		return
 	var gravel_share := 0.3
 	if style == "forest":
@@ -1510,6 +1529,12 @@ func _build_road() -> void:
 
 	# Alpha = material code for the road shader.
 	var asphalt := Color(0.25, 0.252, 0.265, 1.0)
+	# A rally stage: a loose road (drawn with the gravel trap's grain), no lines.
+	var loose := surface != "asphalt"
+	if surface == "gravel":
+		asphalt = Color(0.5, 0.42, 0.31, 0.66) if style != "desert" else Color(0.72, 0.5, 0.34, 0.66)
+	elif surface == "snow":
+		asphalt = Color(0.6, 0.64, 0.7, 0.66)       # packed, rutted snow: greyer than the drifts
 	var white := Color(0.93, 0.93, 0.93, 0.0)
 	var red := Color(0.82, 0.12, 0.09, 0.0)
 	var verge := _ground_color().lightened(0.06)
@@ -1552,8 +1577,8 @@ func _build_road() -> void:
 		else:
 			_band(gst, faces, i, j, -outer, -h, kc)
 			_band(gst, faces, i, j, h, outer, kc)
-		_band(st, faces, i, j, -h, -h + LINE_W, white)
-		_band(st, faces, i, j, h - LINE_W, h, white)
+		_band(st, faces, i, j, -h, -h + LINE_W, asphalt if loose else white)
+		_band(st, faces, i, j, h - LINE_W, h, asphalt if loose else white)
 		for side in [-1.0, 1.0]:
 			var kind := RUNOFF_NONE
 			if runoff_type[0].size() == n:
@@ -2455,7 +2480,7 @@ static func _smoother(x: float) -> float:
 ## the team boxes. Street circuits keep their pits on the straight itself.
 func _plan_pit_lane() -> void:
 	has_pit_lane = false
-	if total_length < 1500.0 or kart:
+	if total_length < 1500.0 or kart or surface != "asphalt":
 		return                  # (karting has no pit stops)
 	var n := points.size()
 	pit_off = wall_offset

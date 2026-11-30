@@ -141,9 +141,6 @@ func _build_ui() -> void:
 	top.add_child(look)
 	_tiles["look"] = look
 	var records := _icon_button("trophy", func(): get_tree().change_scene_to_file("res://scenes/profile.tscn"), "Records")
-	var school_b := _icon_button("cone", func(): get_tree().change_scene_to_file("res://scenes/school.tscn"), "School")
-	top.add_child(school_b)
-	_tiles["school"] = school_b
 	top.add_child(records)
 	_tiles["profile"] = records
 	var build_b := _icon_button("track", func(): get_tree().change_scene_to_file("res://scenes/builder.tscn"), "Track builder")
@@ -179,7 +176,7 @@ func _build_ui() -> void:
 	boards.append(_next_card(right))
 
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -191,14 +188,20 @@ func _build_ui() -> void:
 	_tile(grid, "daily", "calendar", "Daily challenge", Daily.describe(daily), func():
 		save.pending_event = daily
 		get_tree().change_scene_to_file("res://scenes/race.tscn"),
-		("%d of 3 stars" % dstars) if dstars > 0 else ("New in %d h" % hours_left if hours_left > 1 else "New within the hour"))
+		("%d/3 stars" % dstars) if dstars > 0 else ("New in %d h" % hours_left if hours_left > 1 else "New soon"))
 	_tile(grid, "championship", "podium", "Championship", Championship.summary(save), func(): get_tree().change_scene_to_file("res://scenes/championship.tscn"))
-	_tile(grid, "career", "trophy", "Career", "Karts to Grand Prix: you're in %s" % String(Career.SERIES[Career.reached(save)]["name"]), func(): get_tree().change_scene_to_file("res://scenes/career.tscn"),
-		"%d of %d stars" % [Career.total_stars(save), Career.SERIES.size() * 18])
+	_tile(grid, "career", "trophy", "Career", "You're in %s" % String(Career.SERIES[Career.reached(save)]["name"]), func(): get_tree().change_scene_to_file("res://scenes/career.tscn"),
+		"%d/%d" % [Career.total_stars(save), Career.SERIES.size() * 18])
+	var rstars := 0
+	for rs in Rally.STAGES:
+		rstars += save.career_stars("rally_" + String(rs["id"]))
+	_tile(grid, "rally", "rally", "Rally", "Gravel and snow stages, against the clock", func(): get_tree().change_scene_to_file("res://scenes/rally.tscn"),
+		"%d/%d" % [rstars, Rally.STAGES.size() * 3] if rstars > 0 else "")
 	_tile(grid, "boats", "boat", "Powerboats", "Race 400 hp catamarans round the buoys", _open_boats)
 	_tile(grid, "quick", "flag", "Quick race", "Any track, any rules", _open_quick)
-	_tile(grid, "friends", "friends", "Friends", "Race on the same Wi-Fi or online", func(): get_tree().change_scene_to_file("res://scenes/lobby.tscn"))
-	for k in ["daily", "championship", "career", "boats", "quick", "friends"]:
+	_tile(grid, "friends", "friends", "Friends", "Race on the same Wi-Fi or online, or anyone", func(): get_tree().change_scene_to_file("res://scenes/lobby.tscn"))
+	_tile(grid, "school", "cone", "Driving school", "Eight lessons, a medal for each", func(): get_tree().change_scene_to_file("res://scenes/school.tscn"))
+	for k in ["daily", "championship", "career", "rally", "boats", "quick", "friends", "school"]:
 		boards.append(_tiles[k])
 	UIStyle.reveal(boards)
 
@@ -456,16 +459,18 @@ func _tile(parent: Control, key: String, icon: String, title: String, sub: Strin
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(gap)
 	if figure != "":
-		var f := UIStyle.label(figure, 18, UIStyle.FOG, "bold")
+		var f := UIStyle.label(figure, 15, UIStyle.FOG, "bold")
 		f.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		top.add_child(f)
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(sp)
-	v.add_child(UIStyle.label(title, 20, UIStyle.PAPER, "display"))
-	var s := UIStyle.label(sub, 18, UIStyle.FOG, "semibold")
+	var t := UIStyle.label(title, 17, UIStyle.PAPER, "display")
+	t.clip_text = true
+	v.add_child(t)
+	var s := UIStyle.label(sub, 16, UIStyle.FOG, "semibold")
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.max_lines_visible = 2
-	s.custom_minimum_size = Vector2(200, 0)
+	s.custom_minimum_size = Vector2(150, 0)
 	v.add_child(s)
