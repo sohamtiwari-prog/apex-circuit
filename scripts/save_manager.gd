@@ -106,6 +106,7 @@ const _DEFAULTS := {
 		"engineer": true,           # race engineer radio messages
 		"race_control": true,       # flags, penalties, VSC, retirements (scripts/race_control.gd)
 		"pit_mode": "manual",       # manual: you drive the pit lane; auto: the car drives itself
+		"damage": true,             # races: hits bend or break the front wing and steering (scripts/car_damage.gd)
 		"ideal_ghost": false,       # the ideal-lap ghost car (races and time trial)
 		"look": "dark",             # menus: "light", "dark" or "auto" (match the phone)
 		"web_tuned": false,         # (iPhone browser: battery saver set once, on the first visit)

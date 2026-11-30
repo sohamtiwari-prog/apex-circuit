@@ -109,7 +109,8 @@ func all_ready(delta: float) -> bool:
 ## penalties in all, track limits strikes, stops).
 static func entrant_state(e) -> PackedFloat32Array:
 	var s := car_state(e.car)
-	s.append_array(PackedFloat32Array([float(Tyres.COMPOUNDS.find(e.compound)), e.wear, float(e.pit_phase), float(Tyres.COMPOUNDS.find(e.next_compound)),
+	# (The pit phase byte carries the front wing's damage on top: 16 x level.)
+	s.append_array(PackedFloat32Array([float(Tyres.COMPOUNDS.find(e.compound)), e.wear, float(e.pit_phase + 16 * e.car.wing_damage), float(Tyres.COMPOUNDS.find(e.next_compound)),
 		e.pen_pending, e.pen_total, float(e.tl_strikes), float(e.stops)]))
 	# How fast it's turning: carrying it on round a bend between updates.
 	var c: RaceCar = e.car
@@ -620,7 +621,11 @@ func _drive_remote_lead(e, at: float, lead_max: float) -> void:
 		if ni >= 0 and ni < Tyres.COMPOUNDS.size():
 			e.next_compound = Tyres.COMPOUNDS[ni]
 		e.wear = sb[17]
-		var phase := int(sb[18])
+		var phase := int(sb[18]) & 15
+		var wing := int(sb[18]) >> 4
+		if wing != c.wing_damage and c.body != null:
+			c.wing_damage = wing
+			c.body.set_wing_damage(wing)
 		if phase != e.pit_phase:
 			var was: int = e.pit_phase
 			e.pit_phase = phase

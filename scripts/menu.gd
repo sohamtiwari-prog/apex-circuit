@@ -290,6 +290,7 @@ func _build_track_side(cols: Control) -> void:
 	_chip(chips4, "pit_mode", [["manual", "You drive the pits"], ["auto", "Auto pit stops"]])
 	_chip(chips4, "racing_line", [[false, "No racing line"], [true, "Racing line"]])
 	_chip(chips4, "ideal_ghost", [[false, "No ghost"], [true, "Ideal-lap ghost"]])
+	_chip(chips4, "damage", [[true, "Damage"], [false, "No damage"]])
 
 	# Time trial: race a friend's lap (a ghost code they sent you).
 	_ghost_row = HBoxContainer.new()
@@ -383,7 +384,7 @@ func _refresh_mode() -> void:
 	var rt := String(save.get_setting("race_type"))
 	# What each kind of race leaves out.
 	var off := {
-		"checkpoint": ["laps", "opponents", "qualifying", "tyres", "race_control", "pit_mode", "ideal_ghost"],
+		"checkpoint": ["laps", "opponents", "qualifying", "tyres", "race_control", "pit_mode", "ideal_ghost", "damage"],
 		"duel": ["opponents", "qualifying"],
 		"eliminator": ["qualifying"],
 		"overtake": ["qualifying"],
@@ -391,9 +392,9 @@ func _refresh_mode() -> void:
 	# Boats have no tyres to choose and no pit lane.
 	if CarSpecs.is_boat(String(save.get_setting("car"))):
 		for k in off:
-			off[k] = (off[k] as Array) + ["tyres", "pit_mode"]
+			off[k] = (off[k] as Array) + ["tyres", "pit_mode", "damage"]
 		if not off.has(rt):
-			off[rt] = ["tyres", "pit_mode"]
+			off[rt] = ["tyres", "pit_mode", "damage"]
 	for key in _chips:
 		if key == "go":
 			continue

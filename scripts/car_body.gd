@@ -20,6 +20,11 @@ var _blob: MeshInstance3D
 var _far: MeshInstance3D
 var _fine: MeshInstance3D
 var _lod_wait := 0.0
+## The single-seaters' front wing: its own mesh, so it can bend or come off.
+var front_wing: MeshInstance3D
+var _wing_decals: MeshInstance3D
+var _extra_paint: Array = []
+var _wing_level := 0
 
 ## Beyond this distance (m) the car is drawn as one merged mesh.
 const LOD_DISTANCE := 50.0
@@ -133,7 +138,7 @@ func build_far_lod() -> void:
 	var inv := global_transform.affine_inverse()
 	var parts: Array[MeshInstance3D] = []
 	for n in find_children("*", "MeshInstance3D", true, false):
-		if n != _blob and n != _fine and n != _decals:
+		if n != _blob and n != _fine and n != _decals and n != _wing_decals:
 			parts.append(n as MeshInstance3D)
 	for mi in _wheel_mis:
 		if is_instance_valid(mi):
@@ -238,7 +243,7 @@ const GP_DECALS := [
 	{"at": Vector3(0.0, 0.74, -2.22), "n": Vector3(0, 1, 0.08), "up": Vector3(0, 0, 1), "w": 0.66, "who": 0},
 	# Engine cover, front wing's top flap, rear wing endplates.
 	{"at": Vector3(0.13, 0.61, -1.0), "n": Vector3(1, 0, 0), "up": Vector3(0, 1, 0), "w": 0.46, "who": 1},
-	{"at": Vector3(0.6, 0.25, 2.43), "n": Vector3(0, 0.815, 0.58), "up": Vector3(0, 0.58, -0.815), "w": 0.34, "who": 1},
+	{"at": Vector3(0.6, 0.25, 2.43), "n": Vector3(0, 0.815, 0.58), "up": Vector3(0, 0.58, -0.815), "w": 0.34, "who": 1, "wing": true},
 	{"at": Vector3(0.49, 0.67, -2.33), "n": Vector3(1, 0, 0), "up": Vector3(0, 1, 0), "w": 0.34, "who": 1},
 	# Partners: nose, the chassis ahead of the pods, the pods' tops, the fin,
 	# low on the rear endplates.
@@ -307,6 +312,11 @@ func _sponsor_decals(mesh: ArrayMesh, layout: Array) -> void:
 		verts.append_array(arr[Mesh.ARRAY_VERTEX])
 		norms.append_array(arr[Mesh.ARRAY_NORMAL])
 		cols.append_array(arr[Mesh.ARRAY_COLOR])
+	# (The front wing is its own mesh, so it can break off: its paint too.)
+	for arr in _extra_paint:
+		verts.append_array(arr[Mesh.ARRAY_VERTEX])
+		norms.append_array(arr[Mesh.ARRAY_NORMAL])
+		cols.append_array(arr[Mesh.ARRAY_COLOR])
 	var key := _shape_key("decals")
 	if not _decal_geo.has(key):
 		_decal_geo[key] = _project_decals(slots, verts, norms)
@@ -316,13 +326,19 @@ func _sponsor_decals(mesh: ArrayMesh, layout: Array) -> void:
 	var ti := teams.find(lv)
 	var deal := Sponsors.team_deal(String(lv.get("id", "")) if ti >= 0 else "", ti, String(spec.get("id", "gp26")))
 	var accent: Color = lv["accent"]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body_st := SurfaceTool.new()
+	body_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wing_st := SurfaceTool.new()
+	wing_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wing_any := false
 	for k in slots.size():
 		var g: Dictionary = geo[k]
 		if g.is_empty():
 			continue
 		var s: Dictionary = slots[k]
+		var on_wing: bool = s.get("wing", false) and front_wing != null
+		var st := wing_st if on_wing else body_st
+		wing_any = wing_any or on_wing
 		var who: Variant = s["who"]
 		var brand: String = deal[int(who)] if who is int else String(who)
 		var sticker: bool = s.get("sticker", false)
@@ -364,7 +380,16 @@ func _sponsor_decals(mesh: ArrayMesh, layout: Array) -> void:
 						st.set_normal(nrm[idx])
 						st.set_uv(uv.position + uv.size * Vector2(u, v))
 						st.add_vertex(pts[idx])
-	var dm := st.commit()
+	if wing_any:
+		var wd := MeshInstance3D.new()
+		wd.mesh = wing_st.commit()
+		wd.material_override = Sponsors.decal_material()
+		wd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		wd.visibility_range_end = LOD_DISTANCE
+		wd.visibility_range_end_margin = LOD_MARGIN
+		front_wing.add_child(wd)
+		_wing_decals = wd
+	var dm := body_st.commit()
 	if dm.get_surface_count() == 0:
 		return
 	_decals = MeshInstance3D.new()
@@ -848,7 +873,7 @@ func _build_gp() -> void:
 		MeshKit.tube(fine, [Vector3(0.53 * sx, _h(0.76), 0.6), Vector3(0.3 * sx, _h(0.84), 0.55)], 0.009, 6, CARBON)
 
 	_gp_floor(matte, fine)
-	_gp_front_wing(paint, matte, fine)
+	_build_front_wing()
 	_gp_rear_wing(paint, matte, fine)
 	_gp_halo(paint)
 	_gp_suspension(fine)
@@ -963,6 +988,80 @@ func _gp_floor(matte: SurfaceTool, fine: SurfaceTool) -> void:
 	MeshKit.box(matte, Vector3(1.06, 0.02, 0.86), Vector3(0, y + 0.13, -1.86), CARBON, Vector3(-17, 0, 0))
 	for x in [-0.53, -0.32, -0.13, 0.13, 0.32, 0.53]:
 		MeshKit.plate(fine, [Vector2(-1.45, y), Vector2(-2.28, y + 0.27), Vector2(-2.28, y + 0.3), Vector2(-1.45, y + 0.04)], x, 0.01, CARBON)
+
+
+## The front wing as its own mesh (the same shape, the same materials).
+func _build_front_wing() -> void:
+	var keep := _tools
+	_tools = {}
+	_gp_front_wing(_st("satin"), _st("matte"), _st("fine"))
+	var mesh := ArrayMesh.new()
+	for key in _tools:
+		MeshKit.finish_crisp(_tools[key], mesh, _shape_key("wing_" + key))
+		mesh.surface_set_material(mesh.get_surface_count() - 1, _material("matte" if key == "fine" else key))
+		if key == "satin":
+			_extra_paint.append(mesh.surface_get_arrays(mesh.get_surface_count() - 1))
+	_tools = keep
+	front_wing = MeshInstance3D.new()
+	front_wing.name = "FrontWing"
+	front_wing.mesh = mesh
+	add_child(front_wing)
+
+
+## 0 as built; 1 bent (one side dropped, an endplate hanging); 2 gone (it
+## flies off as debris).
+func set_wing_damage(level: int) -> void:
+	if front_wing == null or level == _wing_level:
+		return
+	var was := _wing_level
+	_wing_level = level
+	# Bent round where it meets the nose.
+	var pivot := Vector3(0, _h(0.12), 2.75)
+	var rot := Basis()
+	if level == 1:
+		rot = Basis.from_euler(Vector3(deg_to_rad(7.0), deg_to_rad(-6.0), deg_to_rad(12.0)))
+	var xf := Transform3D(Basis(), pivot) * Transform3D(rot, Vector3(0, -0.04 if level == 1 else 0.0, 0)) * Transform3D(Basis(), -pivot)
+	front_wing.transform = xf
+	if level == 2 and was < 2 and is_inside_tree():
+		_wing_debris()
+	front_wing.visible = level < 2
+	# The far version is merged from the parts as they are now.
+	if _far != null:
+		_far.queue_free()
+		_far = null
+		front_wing.visibility_range_end = 0.0
+		build_far_lod()
+
+
+## The wing tumbling away down the road (a copy of it, for a few seconds).
+func _wing_debris() -> void:
+	var car := get_parent() as RigidBody3D
+	var rb := RigidBody3D.new()
+	rb.collision_layer = 0
+	rb.collision_mask = 1
+	rb.mass = 8.0
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.6, 0.12, 0.45) * (front_wing.global_basis.get_scale().x)
+	cs.shape = box
+	rb.add_child(cs)
+	var mi := MeshInstance3D.new()
+	mi.mesh = front_wing.mesh
+	mi.position = -Vector3(0, _h(0.1), 2.75)
+	mi.scale = front_wing.global_basis.get_scale()
+	mi.position *= mi.scale.x
+	rb.add_child(mi)
+	var world: Node = car.get_parent() if car != null and car.get_parent() != null else get_tree().current_scene
+	if world == null:
+		return
+	world.add_child(rb)
+	rb.global_transform = Transform3D(front_wing.global_basis.orthonormalized(), front_wing.global_transform * Vector3(0, _h(0.1), 2.75))
+	if car != null:
+		rb.linear_velocity = car.linear_velocity * 0.75 + Vector3(randf_range(-2, 2), 3.0, randf_range(-2, 2))
+		rb.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-6, 6), randf_range(-8, 8))
+	var t := rb.create_tween()
+	t.tween_interval(6.0)
+	t.tween_callback(rb.queue_free)
 
 
 ## Front wing: four thin carbon elements across the full width, the flaps

@@ -16,6 +16,7 @@ var grip_scale := 1.0         # worn tyres / wet track: corners and braking scal
 var path_lat: Callable
 var target_speed := 0.0
 var _profile := PackedFloat32Array()
+var _wing := 0                # the front wing damage the profile was planned for
 
 
 ## Steering input (-1..1) that follows the racing line; does not touch the car.
@@ -44,8 +45,16 @@ func line_steer(car: RaceCar, track: Track, at_idx: int, lat_at: Callable = Call
 
 func update(car: RaceCar, track: Track) -> void:
 	var n := track.size()
-	if _profile.size() != n:
-		_profile = track.speed_profile(car.spec)
+	if _profile.size() != n or car.wing_damage != _wing:
+		# A damaged front wing: the front gives up first in fast corners,
+		# so plan them on the downforce the front axle has left.
+		_wing = car.wing_damage
+		var sp := car.spec
+		if _wing > 0:
+			sp = car.spec.duplicate()
+			sp["ai_grip_aero"] = float(sp["ai_grip_aero"]) * (1.0 - float(RaceCar.WING_LOSS[_wing]) * 0.9)
+			sp["variant"] = String(sp.get("variant", "")) + "|wing%d" % _wing
+		_profile = track.speed_profile(sp)
 	var pos := car.global_position
 	idx = track.track_index(pos, idx)
 	var v := car.forward_speed()

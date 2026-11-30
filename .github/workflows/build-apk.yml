@@ -95,6 +95,9 @@ jobs:
       - name: Track builder (codes, checks, drawn tracks lap and race)
         run: bash .github/run_test.sh res://tests/my_track_test.gd
 
+      - name: Damage (wing and steering, the bots, repairs at the stop)
+        run: bash .github/run_test.sh res://tests/damage_test.gd
+
       - name: Every car performs and laps cleanly
         run: bash .github/run_test.sh res://tests/cars_test.gd
 

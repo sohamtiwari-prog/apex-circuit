@@ -346,6 +346,8 @@ func pit_menu() -> void:
 	var info := "rejoin ~P%d  (stop costs ~%d s%s)" % [rejoin_position(loss), int(round(loss)), ", cheap now (VSC / Safety Car)" if cheap else ""]
 	if e.pen_pending > 0.0:
 		info += "  +%d s penalty served" % int(round(e.pen_pending))
+	if CarDamage.repair_time(e.car) > 0.0:
+		info += "  +%d s repairs" % int(round(CarDamage.repair_time(e.car)))
 	race.hud.open_pit_picker(player_next(), e.pit_req, e.next_compound, info)
 
 
@@ -356,8 +358,8 @@ func pit_loss() -> float:
 	var stop := 2.6
 	if track.has_pit_lane:
 		var lane := track.PIT_STRAIGHT_LEN / PIT_SPEED + (track.PIT_ENTRY_LEN + track.PIT_EXIT_LEN) / 38.0
-		return lane + stop + 2.5 - track.pit_total() / 68.0 + race.player.pen_pending
-	return PIT_LEN / PIT_SPEED + STOP_TIME - PIT_LEN / 68.0 + race.player.pen_pending
+		return lane + stop + 2.5 - track.pit_total() / 68.0 + race.player.pen_pending + CarDamage.repair_time(race.player.car)
+	return PIT_LEN / PIT_SPEED + STOP_TIME - PIT_LEN / 68.0 + race.player.pen_pending + CarDamage.repair_time(race.player.car)
 
 
 ## Where you'd come out if you boxed now: every car less than the stop's
@@ -757,6 +759,8 @@ func _start_service(e) -> void:
 	# Most stops take 2.2-3 s; one in sixteen goes wrong (a stuck wheel nut).
 	var slow := _rng.randf() < 0.0625
 	e.pit_need = _rng.randf_range(2.2, 2.6 if e.is_player else 3.0) + (_rng.randf_range(2.0, 4.5) if slow else 0.0)
+	# Damage: a new nose, the steering straightened (scripts/car_damage.gd).
+	e.pit_need += CarDamage.repair_time(e.car)
 	# A time penalty is served first: the crew can't touch the car until it's done.
 	e.pit_pen = e.pen_pending
 	if e.pit_pen > 0.0:
@@ -776,6 +780,7 @@ func _start_service(e) -> void:
 
 
 func _end_service(e) -> void:
+	e.car.repair()
 	e.compound = e.next_compound if Tyres.COMPOUNDS.has(e.next_compound) else "medium"
 	e.wear = 0.0
 	e.stops += 1
@@ -825,8 +830,9 @@ func _pit(e, delta: float, v: float) -> void:
 			elif e.pit_phase == 2:
 				if v < 1.0:
 					e.pit_timer += delta
-				var need: float = STOP_TIME + (0.0 if e.is_player else float(e.idx % 7) * 0.12) + e.pit_pen
+				var need: float = STOP_TIME + (0.0 if e.is_player else float(e.idx % 7) * 0.12) + e.pit_pen + CarDamage.repair_time(e.car)
 				if e.pit_timer >= need:
+					e.car.repair()
 					e.compound = e.next_compound if Tyres.COMPOUNDS.has(e.next_compound) else "medium"
 					e.wear = 0.0
 					e.stops += 1

@@ -659,6 +659,21 @@ func _build_tyres(root: Control) -> void:
 		_tyre_btn.add_theme_stylebox_override(st, sb)
 	_tyre_btn.pressed.connect(func(): box_requested.emit())
 	root.add_child(_tyre_btn)
+	# Damage, just above it (scripts/car_damage.gd): mended at the stop.
+	_damage = PanelContainer.new()
+	_damage.add_theme_stylebox_override("panel", UIStyle.panel(Color(UIStyle.INK, 0.8), false, UIStyle.RED, 6))
+	_damage.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_damage.offset_left = 172
+	_damage.offset_right = 352
+	_damage.offset_top = -136
+	_damage.offset_bottom = -102
+	_damage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage.visible = false
+	root.add_child(_damage)
+	_damage_lbl = UIStyle.label("", 15, UIStyle.PAPER, "bold", true)
+	_damage_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_damage_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage.add_child(_damage_lbl)
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 12
@@ -689,10 +704,24 @@ func _build_tyres(root: Control) -> void:
 	back.add_child(_tyre_bar)
 
 
+var _damage: PanelContainer
+var _damage_lbl: Label
+
+## What's broken on your car ("" when nothing is).
+func set_damage(what: String) -> void:
+	if _damage == null:
+		return
+	_damage_lbl.text = what.substr(0, 1).to_upper() + what.substr(1) if what != "" else ""
+	_damage_lbl.add_theme_color_override("font_color", UIStyle.RED if what.contains("gone") else UIStyle.YELLOW)
+	_damage.visible = what != "" and _tyre_btn != null and _tyre_btn.visible
+
+
 func set_tyres(compound: String, wear: float, box: bool, next: String, pitting: bool, limiter := false) -> void:
 	if _tyre_btn == null:
 		return
 	_tyre_btn.visible = gauge.visible
+	if _damage != null:
+		_damage.visible = _damage_lbl.text != "" and gauge.visible
 	_tyre_badge.compound = compound
 	var left := 1.0 - clampf(wear, 0.0, 1.0)
 	if pitting and limiter:

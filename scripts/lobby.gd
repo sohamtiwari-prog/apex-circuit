@@ -94,7 +94,7 @@ func _default_settings() -> Dictionary:
 		tid = ids[0]          # (a track you drew isn't on your friends' phones)
 	return {"track": tid, "laps": int(save.get_setting("laps")),
 		"grid": 20, "difficulty": String(save.get_setting("difficulty")), "tod": String(save.get_setting("time_of_day")),
-		"pits": "on", "weather": "dry", "rules": "on", "party": "race"}
+		"pits": "on", "weather": "dry", "rules": "on", "party": "race", "damage": "on"}
 
 
 func _my_name() -> String:
@@ -429,6 +429,7 @@ func _build_lobby_view() -> void:
 	chips3.add_theme_constant_override("separation", 8)
 	_settings_box.add_child(chips3)
 	_chip(chips3, "pits", [["on", "Tyre wear & pit stops"], ["off", "No tyre wear"]])
+	_chip(chips3, "damage", [["on", "Damage"], ["off", "No damage"]])
 	_chip(chips3, "weather", [["dry", "Dry"], ["changing", "Rain on the way"], ["wet", "Wet"]])
 	var chips4 := HBoxContainer.new()
 	chips4.add_theme_constant_override("separation", 8)
