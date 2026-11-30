@@ -96,6 +96,20 @@ static func store(t: Dictionary) -> String:
 	return t["id"]
 
 
+## A track that's in the shared gallery (yours shared, or one you got from
+## it): its laps go up to the world leaderboard, under its id.
+static func is_shared(id: String) -> bool:
+	return bool(get_track(id).get("shared", false))
+
+
+## Marks a saved track as shared.
+static func mark_shared(id: String) -> void:
+	for t in all():
+		if String(t["id"]) == id:
+			t["shared"] = true
+			_flush()
+
+
 static func remove(id: String) -> void:
 	var list := all()
 	for k in range(list.size() - 1, -1, -1):

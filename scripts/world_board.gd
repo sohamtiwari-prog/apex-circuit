@@ -202,6 +202,45 @@ func ghost(lap_id: int, done: Callable) -> void:
 		_reply(done, ch))
 
 
+# ------------------------------------------------------------ track gallery
+# (server/gallery.sql: tracks people built and shared.)
+
+## A page of the gallery ("top", "new" or "played"): done(rows) or done(null).
+func gallery(sort: String, done: Callable, offset := 0) -> void:
+	_call("list_tracks", {"p_sort": sort, "p_me": player_id(), "p_limit": 30, "p_offset": offset}, func(ok: bool, v: Variant):
+		_reply(done, v if ok and v is Array else null))
+
+
+## The track of the week: done(row), done({}) while there's none, or done(null).
+func track_of_week(done: Callable) -> void:
+	_call("track_of_week", {"p_me": player_id()}, func(ok: bool, v: Variant):
+		if not ok or not (v is Array):
+			_reply(done, null)
+		else:
+			_reply(done, v[0] if not (v as Array).is_empty() else {}))
+
+
+## Puts a track in the gallery: done(true) or done(false).
+func share_track(t: Dictionary, done: Callable) -> void:
+	var pts := MyTracks.sample(MyTracks.control(t), 4.0)
+	var plan := MyTracks.bridge_plan(pts, Track.straight_start(pts, 4.0), 4.0)
+	_call("share_track", {"p_id": String(t["id"]), "p_code": MyTracks.encode(t), "p_name": String(t.get("name", "Track")),
+		"p_me": player_id(), "p_author": nickname(), "p_length": int(MyTracks.length_of(pts)),
+		"p_style": String(t.get("style", "park")), "p_bridges": (plan["bridges"] as Array).size()}, func(ok: bool, v: Variant):
+		_reply(done, ok and v == true))
+
+
+## Like or unlike a track: done(likes now) or done(null).
+func like_track(id: String, on: bool, done: Callable) -> void:
+	_call("like_track", {"p_id": id, "p_me": player_id(), "p_on": on}, func(ok: bool, v: Variant):
+		_reply(done, int(v) if ok and v != null else null))
+
+
+## Someone's racing it (counts towards its plays).
+func played_track(id: String) -> void:
+	_call("played_track", {"p_id": id}, func(_ok: bool, _v: Variant): pass)
+
+
 ## Answers whoever asked - if they're still there. (A screen closed while
 ## its answer was on the way is gone; calling into it would be calling into
 ## freed memory.) Only ever hand these functions a method of a node

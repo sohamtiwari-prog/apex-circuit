@@ -108,6 +108,17 @@ func _run() -> void:
 		await _shot(out + "/lesson_run.png", 2)
 		r.lesson._finish(13.2, "")
 		await _shot(out + "/lesson_result.png", 6)
+	if only.contains("gallery"):
+		for k in [["gp", "Soham Ring", "park"], ["kidney", "Pune Hills", "forest"], ["oval", "Sand Bowl", "desert"], ["club", "Harbour Club", "city"]]:
+			var t := MyTracks.new_track(MyTracks.template(k[0]), k[1])
+			t["style"] = k[2]
+			t["id"] = MyTracks.make_id(t)
+			board.share_track(t, Callable())
+		var bg = await _open("res://scenes/builder.tscn")
+		bg._template("eight")
+		bg._changed()
+		bg._show_gallery()
+		await _shot(out + "/gallery.png", 90)
 	if only.contains("records"):
 		save.data["stats"]["races"] = 12
 		save.data["stats"]["wins"] = 3

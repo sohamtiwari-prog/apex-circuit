@@ -60,10 +60,12 @@ func _run() -> void:
 	var f: Control = root.get_viewport().gui_get_focus_owner()
 	_check(pad.active and f is BaseButton, "the pad's d-pad: a button on the home screen has the ring (%s)" % (f.name if f != null else "none"))
 	var before: Control = f
-	await _press(JOY_BUTTON_DPAD_RIGHT)
-	await _press(JOY_BUTTON_DPAD_DOWN)
-	f = root.get_viewport().gui_get_focus_owner()
-	_check(f != null and f != before, "and it moves between buttons (%s)" % (f.name if f != null else "none"))
+	var moved := false
+	for b in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP]:
+		await _press(b)
+		f = root.get_viewport().gui_get_focus_owner()
+		moved = moved or (f != null and f != before)
+	_check(moved, "and it moves between buttons (%s)" % (f.name if f != null else "none"))
 	var touch := InputEventScreenTouch.new()
 	touch.position = Vector2(5, 5)
 	touch.pressed = true

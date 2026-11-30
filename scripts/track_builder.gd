@@ -86,6 +86,9 @@ func _build_ui() -> void:
 	var head: Array = UIStyle.header("Track builder", go_back)
 	left.add_child(head[0])
 	var bar: HBoxContainer = head[0]
+	var gal := UIStyle.button("Gallery", _show_gallery, false, 22)
+	gal.custom_minimum_size = Vector2(130, 56)
+	bar.add_child(gal)
 	for m in [["draw", "Draw"], ["shape", "Shape"]]:
 		var key: String = m[0]
 		var b := UIStyle.button(m[1], func(): _set_mode(key), false, 22)
@@ -436,6 +439,47 @@ func _share() -> void:
 	_say("Copied, with a link. Send it to a friend: they tap the link, or Paste a code here.", UIStyle.GREEN)
 	if OS.has_feature("mobile") or WebBridge.is_ios():
 		OS.shell_open("https://wa.me/?text=" + text.uri_encode())
+
+
+## The shared track gallery (scripts/gallery_panel.gd), with this track's
+## Share to gallery at the top.
+var gallery: GalleryPanel
+
+func _show_gallery() -> void:
+	if gallery != null:
+		gallery.queue_free()
+	gallery = GalleryPanel.open(self)
+	gallery.open_in_builder.connect(func(t: Dictionary):
+		_push_undo()
+		if not MyTracks.ids().has(String(t["id"])):
+			MyTracks.extra[String(t["id"])] = t
+		_open(t, String(t["id"]) if MyTracks.ids().has(String(t["id"])) else ""))
+	var ok := map.ctrl.size() >= 3 and map.problems.is_empty()
+	var b := UIStyle.go_button("Share \"%s\" to the gallery" % String(_finished().get("name", "My track")) if ok else "Draw a track to share it", _share_gallery, 22)
+	b.disabled = not ok
+	b.custom_minimum_size = Vector2(0, 56)
+	gallery._week.get_parent().add_child(b)
+	gallery._week.get_parent().move_child(b, 0)
+
+
+func _share_gallery() -> void:
+	var id := _save_track()
+	if id == "" or gallery == null:
+		return
+	var b: Node = get_node("/root/Board")
+	b.share_track(MyTracks.get_track(id), Callable(self, "_on_gallery_shared").bind(id))
+	gallery._status.text = "Sharing..."
+
+
+func _on_gallery_shared(ok: bool, id: String) -> void:
+	if ok:
+		MyTracks.mark_shared(id)
+		_say("In the gallery. Its laps now go to its own world leaderboard.", UIStyle.GREEN)
+		if gallery != null:
+			gallery.sort = "new"
+			gallery.refresh()
+	elif gallery != null:
+		gallery._status.text = "Couldn't share it: check your connection."
 
 
 func _paste_code() -> void:

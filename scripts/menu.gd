@@ -516,7 +516,7 @@ func _select_track(id: String, persist: bool) -> void:
 		_track_meta.text = "Your track, %.2f km" % (Track.outline_length(pts) / 1000.0)
 		_track_count.text = "Yours, %d of %d" % [track_ids.find(id) + 1, track_ids.size()]
 	if _world_btn != null:
-		_world_btn.visible = not MyTracks.is_mine(id)
+		_world_btn.visible = not MyTracks.is_mine(id) or MyTracks.is_shared(id)
 	_refresh_info()
 
 

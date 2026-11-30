@@ -114,6 +114,17 @@ most 8% gradient, 11% in the mountains) and the landscape is made for it
 (`Track._custom_terrain`, a quicker cousin of tools/terrain.py: held at the
 road's height out past the barriers, then easing into the hills).
 
+**Gallery** (the builder's header): tracks people built and shared, with
+the track of the week (the most liked shared in the last seven days) on
+top, sorted by most liked, newest or most raced. Like a track, Open it in
+the builder, or Race it: it's saved in My tracks and its laps go to its own
+world leaderboard (World top 50 in Quick race), like the real circuits.
+**Share to the gallery** puts the track you're building in it (your name
+on it; you can rename it by sharing again). The database side is
+`server/gallery.sql` (run it once in Supabase's SQL Editor, after
+leaderboard.sql); `tests/gallery_test.gd` runs against it, or against a
+local Postgres through `tests/rpc_server.py`.
+
 **Share:** a track is a short code (`APX1-…`, about 100 letters: the
 control points on a 2 m grid, each one a step from the last). Share copies
 a message with the code and a link; on an iPhone or a computer the link
