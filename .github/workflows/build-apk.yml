@@ -101,6 +101,9 @@ jobs:
       - name: Game controllers (menus and driving)
         run: bash .github/run_test.sh res://tests/pad_test.gd
 
+      - name: Driving school (every lesson can be won)
+        run: bash .github/run_test.sh res://tests/school_test.gd
+
       - name: Every car performs and laps cleanly
         run: bash .github/run_test.sh res://tests/cars_test.gd
 

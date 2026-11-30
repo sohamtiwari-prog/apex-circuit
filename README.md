@@ -289,6 +289,30 @@ other's ranks in the lobby.
   the finish, each from a few seconds before, one after another (in the
   replay, **Highlights** skips to the next one).
 
+## Driving school
+
+**School** on the home screen: eight short lessons on real corners, each
+with a bronze, silver or gold medal. The lesson sets its own car, track,
+weather and assists (your own settings are left as they are); the car is
+placed on the road already moving, held while the task is read out, then
+let go, and the clock runs over the timed part. Going off (all four wheels
+well past the kerb) or spinning ends the attempt.
+
+1. **Stop in the box** (Apex J4, Kestrel Park): stop in a painted box from
+   150 km/h, no brake assist; scored on how far from its middle.
+2. **Brake for the chicane** (GP-26, Brianza turn 1) from 300 km/h.
+3. **Through the esses** (J3, Silvermoor's fast esses) with the racing line.
+4. **Power out of the hairpin** (GP-26, Riviera) with traction control off.
+5. **Kart hairpins** (K-125, Pinecrest).
+6. **Up the hill flat out** (J2, the Ardennes compression and climb).
+7. **In the wet** (J2, Ardennes, on wets).
+8. **A lap on your own** (GP-26, Silvermoor), every assist off.
+
+Medal times come from the timed stretch driven at the car's limit
+(`Track.segment_time`): gold within 4%, silver 10%, bronze 20%. The
+computer driver at full pace gets gold in all eight (tests/school_test.gd).
+Your best medal in each is kept.
+
 ## Career rivals and rewards
 
 Every career series has its **rival**: Ollie Brandt in karting, Noa Kessler

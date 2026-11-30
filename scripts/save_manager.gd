@@ -129,6 +129,7 @@ const _DEFAULTS := {
 	},
 	"best_finish": {},               # "track|car" -> best race position
 	"career": {},                    # event id -> best stars (0..3)
+	"school": {},                    # driving school lesson id -> best medal (1 bronze .. 3 gold)
 	"career_open": 0,                # the highest career series kept open whatever the stars (Career.reached)
 	"championship": {},              # the season in progress (scripts/championship.gd)
 	"trophies": [],                  # finished seasons: {series, position, year}

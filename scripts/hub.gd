@@ -137,6 +137,9 @@ func _build_ui() -> void:
 	top.add_child(look)
 	_tiles["look"] = look
 	var records := _icon_button("trophy", func(): get_tree().change_scene_to_file("res://scenes/profile.tscn"), "Records")
+	var school_b := _icon_button("cone", func(): get_tree().change_scene_to_file("res://scenes/school.tscn"), "School")
+	top.add_child(school_b)
+	_tiles["school"] = school_b
 	top.add_child(records)
 	_tiles["profile"] = records
 	var build_b := _icon_button("track", func(): get_tree().change_scene_to_file("res://scenes/builder.tscn"), "Track builder")

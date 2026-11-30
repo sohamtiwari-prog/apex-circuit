@@ -227,7 +227,8 @@ func _ready() -> void:
 		track_id = String(event["track"])
 		car_id = String(event["car"])
 		total_laps = int(event["laps"])
-		mode = "time_trial" if ev_type in ["time_trial", "checkpoint"] else "race"
+		mode = "time_trial" if ev_type in ["time_trial", "checkpoint", "lesson"] else "race"
+		forced = event.get("assists", {})
 		if event.has("tod"):
 			_tod = String(event["tod"])
 		var sk := float(event.get("skill", 0.92))
@@ -285,7 +286,7 @@ func _ready() -> void:
 	tyre_fx.setup(all_cars)
 	line_guide = LineGuide.new()
 	add_child(line_guide)
-	if mode == "time_trial" and ev_type != "checkpoint":
+	if mode == "time_trial" and ev_type != "checkpoint" and ev_type != "lesson":
 		_load_ghost()
 	_apply_assists()
 
@@ -321,6 +322,10 @@ func _ready() -> void:
 	add_child(engineer)
 	engineer.setup(self)
 	_setup_damage()
+	if ev_type == "lesson":
+		lesson = Lesson.new()
+		add_child(lesson)
+		lesson.setup(self)
 	# Touch the screen again after using a pad: the on-screen controls return.
 	Pad.used_changed.connect(func(on: bool):
 		if not on and pad_driving() and not hud.touch.visible:
@@ -510,12 +515,28 @@ func _spawn_net_grid(info: Dictionary) -> void:
 		entrants.append(e)
 
 
+## Assists a driving school lesson sets for itself (scripts/lesson.gd),
+## over your own settings: setting key -> value.
+var forced := {}
+var lesson: Lesson
+
+
+func _opt(key: String) -> Variant:
+	return forced[key] if forced.has(key) else save.get_setting(key)
+
+
+func _assist_level(key: String) -> float:
+	if not forced.has(key):
+		return save.assist_level(key)
+	return {"off": 0.0, "moderate": 0.5, "full": 1.0}.get(String(forced[key]), 0.0)
+
+
 func _apply_assists() -> void:
 	if car != null:
-		car.traction_control = bool(save.get_setting("traction_control"))
-		car.abs_enabled = bool(save.get_setting("abs"))
+		car.traction_control = bool(_opt("traction_control"))
+		car.abs_enabled = bool(_opt("abs"))
 	if line_guide != null:
-		line_guide.visible = bool(save.get_setting("racing_line"))
+		line_guide.visible = bool(_opt("racing_line"))
 	var high := String(save.get_setting("graphics")) != "saver"
 	if cam != null:
 		cam.speed_fx = high and bool(save.get_setting("speed_blur")) and not OS.has_feature("web")
@@ -664,6 +685,8 @@ func _restart() -> void:
 	var title := "%d-lap race" % total_laps if mode == "race" else "Time trial"
 	if ev_type == "checkpoint":
 		title = "Checkpoint run"
+	elif ev_type == "lesson":
+		title = "Driving school"
 	elif not event.is_empty():
 		title = "%s: %s" % [Career.TYPE_NAMES.get(ev_type, "Race"), title]
 	if not tt_targets.is_empty():
@@ -680,6 +703,8 @@ func _restart() -> void:
 	_update_positions()
 	if engineer != null:
 		engineer.reset()
+	if lesson != null:
+		lesson.reset()
 	# Restarted during qualifying: qualifying again (not a race that still
 	# thinks it's qualifying, ending itself on the next lap).
 	if weekend != null and weekend.in_quali:
@@ -1072,7 +1097,7 @@ func _read_input() -> void:
 	# your own input is small, and fades out completely as soon as you steer
 	# yourself, so it never holds you back from using the whole track (or
 	# leaving it). No invisible walls. Moderate = half the help.
-	var steer_help: float = save.assist_level("steer_assist")
+	var steer_help: float = _assist_level("steer_assist")
 	# Driving your own pit stop: the assists take you in, not round the lap.
 	var to_pits: bool = weekend != null and weekend.routing(player)
 	var route := (func(i: int) -> float: return weekend.route_lat(player, i)) if to_pits else Callable()
@@ -1092,7 +1117,7 @@ func _read_input() -> void:
 	# Brake assist: brakes for you when arriving at a corner too fast.
 	# Full: brakes to the ideal corner speed. Moderate: only steps in when
 	# you're clearly too fast, and more gently, so late braking is yours.
-	var brake_help: float = save.assist_level("brake_assist")
+	var brake_help: float = _assist_level("brake_assist")
 	if brake_help > 0.0 and state == State.RACING:
 		if _assist_profile.size() != track.size():
 			_assist_profile = track.speed_profile(car.spec)
@@ -1206,7 +1231,7 @@ func _physics_process(delta: float) -> void:
 			_checkpoint_over()
 		else:
 			hud.set_clock(cp_left)
-	if mode == "time_trial" and state == State.RACING and lat > invalid_limit and lap_valid:
+	if mode == "time_trial" and state == State.RACING and lat > invalid_limit and lap_valid and lesson == null:
 		lap_valid = false
 		hud.show_warning("Track limits: lap invalidated", 2.5)
 
@@ -1599,8 +1624,8 @@ func _post_lap(ms: int, is_best: bool) -> void:
 	var board := get_node_or_null("/root/Board")
 	if board == null or not board.sharing() or autopilot != null or DisplayServer.get_name() == "headless":
 		return
-	if MyTracks.is_mine(track_id):
-		return          # (tracks you drew aren't on the world leaderboard)
+	if MyTracks.is_mine(track_id) or ev_type == "lesson":
+		return          # (tracks you drew aren't on the world leaderboard, nor school runs)
 	var ranked: bool = mode == "time_trial" and lap_valid and net == null and ev_type in ["", "time_trial"]
 	var lap := {"track": track_id, "car": car_id, "lap_ms": ms, "ranked": ranked,
 		"mode": (ev_type if ev_type != "" else mode) + ("_online" if net != null else ""),

@@ -95,6 +95,19 @@ func _run() -> void:
 		for i in 6:
 			await process_frame
 		await _shot(out + "/builder_quick.png")
+	if only.contains("school"):
+		save.data["school"] = {"stop": 3, "chicane": 2, "esses": 1}
+		await _open("res://scenes/school.tscn")
+		await _shot(out + "/school.png", 12)
+		await _open("res://scenes/hub.tscn")
+		await _shot(out + "/hub_school.png", 12)
+		save.pending_event = Lesson.event("chicane")
+		var r = await _open("res://scenes/race.tscn")
+		for i in 400:
+			await process_frame
+		await _shot(out + "/lesson_run.png", 2)
+		r.lesson._finish(13.2, "")
+		await _shot(out + "/lesson_result.png", 6)
 	if only.contains("eight"):
 		var b8 = await _open("res://scenes/builder.tscn")
 		b8._template("eight")

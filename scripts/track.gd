@@ -2651,6 +2651,33 @@ func lap_estimate(spec: Dictionary, pace := 1.0) -> float:
 	return 0.0
 
 
+## Seconds from sample a to sample b (round the lap) at the car's limit,
+## arriving at a at v0 m/s; `grip` scales the corners and the braking (a wet
+## track). The driving school's medal times start from this.
+func segment_time(spec: Dictionary, a: int, b: int, v0: float, grip := 1.0) -> float:
+	var prof := speed_profile(spec)
+	var n := prof.size()
+	var m := float(spec["mass"])
+	var p := float(spec["power"])
+	var f_max := float(spec["max_drive_force"])
+	var drag := float(spec["drag"])
+	var count := posmod(b - a, n)
+	if count == 0:
+		count = n
+	var g := sqrt(clampf(grip, 0.1, 1.0))
+	var caps := PackedFloat32Array()
+	caps.resize(count + 1)
+	for k in count + 1:
+		caps[k] = prof[(a + k) % n] * g
+	var v := minf(v0, caps[0])
+	var t := 0.0
+	for k in count:
+		var a_drive := (minf(f_max, p / maxf(v, 1.0)) - drag * v * v) / m
+		v = minf(sqrt(maxf(v * v + 2.0 * maxf(a_drive, 0.0) * SPACING, 0.0)), caps[k + 1])
+		t += SPACING / maxf(v, 3.0)
+	return t
+
+
 func speed_profile(spec: Dictionary, centre := false) -> PackedFloat32Array:
 	var key: String = String(spec["id"]) + String(spec.get("variant", "")) + ("|centre" if centre else "")
 	if _profiles.has(key):
