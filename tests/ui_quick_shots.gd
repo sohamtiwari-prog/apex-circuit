@@ -95,4 +95,9 @@ func _run() -> void:
 		for i in 6:
 			await process_frame
 		await _shot(out + "/builder_quick.png")
+	if only.contains("eight"):
+		var b8 = await _open("res://scenes/builder.tscn")
+		b8._template("eight")
+		b8._changed()
+		await _shot(out + "/builder_eight.png", 12)
 	quit(0)

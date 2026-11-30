@@ -606,25 +606,81 @@ func _custom_elevation(t: Dictionary) -> void:
 	var hills := clampi(int(t.get("hills", 0)), 0, MyTracks.HILL_AMP.size() - 1)
 	var amp: float = MyTracks.HILL_AMP[hills]
 	var n := points.size()
-	if amp <= 0.0 or n < 10:
+	_no_ground = PackedByteArray()
+	if n < 10:
 		return
-	var nz := _hill_noise(int(t.get("seed", 0)))
+	# Where it crosses itself: the later pass climbs over on a bridge.
+	var flat := PackedVector2Array()
+	for p in points:
+		flat.append(Vector2(p.x, p.z))
+	var plan: Array = MyTracks.bridge_plan(flat, 0, SPACING)["bridges"]
+	if amp <= 0.0 and plan.is_empty():
+		return
 	var y := PackedFloat32Array()
 	y.resize(n)
-	for i in n:
-		y[i] = amp * nz.get_noise_2d(points[i].x, points[i].z) * 1.6
-	var w := 20
-	for _pass in 3:
-		var acc := 0.0
-		for d in range(-w, w + 1):
-			acc += y[(d + n) % n]
-		var sm := PackedFloat32Array()
-		sm.resize(n)
+	if amp > 0.0:
+		var nz := _hill_noise(int(t.get("seed", 0)))
 		for i in n:
-			sm[i] = acc / (2 * w + 1)
-			acc += y[(i + w + 1) % n] - y[(i - w + n) % n]
-		y = sm
+			y[i] = amp * nz.get_noise_2d(points[i].x, points[i].z) * 1.6
+		var w := 20
+		for _pass in 3:
+			var acc := 0.0
+			for d in range(-w, w + 1):
+				acc += y[(d + n) % n]
+			var sm := PackedFloat32Array()
+			sm.resize(n)
+			for i in n:
+				sm[i] = acc / (2 * w + 1)
+				acc += y[(i + w + 1) % n] - y[(i - w + n) % n]
+			y = sm
 	var grade := 0.11 if hills >= 3 else 0.08
+	# Over a bridge: the road over rises and the road under dips until
+	# there's room between them (the hills keep their grades).
+	var lift := []
+	for b in plan:
+		lift.append([0.0, 0.0])
+	for _round in 6:
+		var short := false
+		for k in plan.size():
+			var b: Dictionary = plan[k]
+			var gap: float = y[int(b["over"])] - y[int(b["under"])]
+			if gap < BRIDGE_GAP - 0.05:
+				short = true
+				var need := BRIDGE_GAP - gap + 0.3
+				_bump(y, int(b["over"]), need * 0.6, MyTracks.BRIDGE_RAMP * 0.8)
+				_bump(y, int(b["under"]), -need * 0.4, MyTracks.BRIDGE_RAMP * 0.7)
+		_limit_grade(y, grade)
+		if not short:
+			break
+	for i in n:
+		points[i].y = ROAD_Y + y[i]
+	# The land doesn't come up to the road on a bridge (the road under it
+	# shapes the ground there).
+	if not plan.is_empty():
+		_no_ground.resize(n)
+		for b in plan:
+			var span := int((wall_offset + 30.0) / SPACING)
+			for d in range(-span, span + 1):
+				_no_ground[posmod(int(b["over"]) + d, n)] = 1
+
+
+## Metres between the road over a bridge and the road under it.
+const BRIDGE_GAP := 7.0
+var _no_ground := PackedByteArray()
+
+
+## A smooth rise (or dip) of `h` m at sample c, easing out over `reach` m.
+func _bump(y: PackedFloat32Array, c: int, h: float, reach: float) -> void:
+	var n := y.size()
+	var span := int(reach / SPACING)
+	for d in range(-span, span + 1):
+		var u := float(d) / span
+		y[posmod(c + d, n)] += h * 0.5 * (1.0 + cos(PI * u))
+
+
+## No climb steeper than `grade` either way round the lap.
+func _limit_grade(y: PackedFloat32Array, grade: float) -> void:
+	var n := y.size()
 	var dmax := grade * SPACING
 	for _pass in 6:
 		for i in range(1, n * 2):
@@ -635,8 +691,6 @@ func _custom_elevation(t: Dictionary) -> void:
 			var a := (i + 1) % n
 			var b := i % n
 			y[b] = clampf(y[b], y[a] - dmax, y[a] + dmax)
-	for i in n:
-		points[i].y = ROAD_Y + y[i]
 
 
 ## A landscape for a track you drew (what tools/terrain.py does for the real
@@ -668,6 +722,8 @@ func _custom_terrain(t: Dictionary) -> void:
 	dist.resize(cells)
 	dist.fill(INF)
 	for i in n:
+		if not _no_ground.is_empty() and _no_ground[i] == 1:
+			continue
 		var p := points[i]
 		var cx := int(round((p.x - lo.x) / step))
 		var cz := int(round((p.z - lo.y) / step))

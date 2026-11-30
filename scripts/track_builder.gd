@@ -126,7 +126,7 @@ func _build_ui() -> void:
 	shapes.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	shapes.size_flags_vertical = Control.SIZE_FILL
 	tools.add_child(shapes)
-	for s in [["gp", "GP"], ["kidney", "Kidney"], ["oval", "Oval"], ["club", "Club"]]:
+	for s in [["gp", "GP"], ["kidney", "Kidney"], ["oval", "Oval"], ["club", "Club"], ["eight", "Figure 8"]]:
 		var kind: String = s[0]
 		var b := UIStyle.button(s[1], func(): _template(kind), false, 20)
 		b.custom_minimum_size = Vector2(0, 52)
@@ -309,6 +309,8 @@ func _changed() -> void:
 	var pts := MyTracks.sample(ctrl, 4.0)
 	var info := _describe(pts)
 	_stats.text = "%.2f km   %d corners   longest straight %d m" % [MyTracks.length_of(pts) / 1000.0, info[0], info[1]]
+	if not map.bridges.is_empty():
+		_stats.text += "   %d\u00a0bridge%s" % [map.bridges.size(), "" if map.bridges.size() == 1 else "s"]
 	_race_btn.disabled = not map.problems.is_empty()
 	if not map.problems.is_empty():
 		_say(String(map.problems[0]["text"]), UIStyle.RED)

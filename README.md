@@ -84,15 +84,23 @@ light on the horizon); any track can be raced by day, at sunset or at night
 - **Draw:** trace a loop on the map with your finger (the map is 2.4 by
   1.35 km, with a 100 m grid; two fingers zoom and move it). The trace is
   closed up, smoothed and turned into control points, closer together in
-  the bends. Or start from a shape (GP, Kidney, Oval, Club).
+  the bends. Or start from a shape (GP, Kidney, Oval, Club, Figure 8).
 - **Shape:** drag a point to move the road, tap the road to add a point,
   tap a point and Remove point. Undo goes back 40 steps.
 - **Choose:** scenery (parkland, forest, desert, street circuit), time of
   day, hills (flat to mountain) and road width (narrow for karts, standard,
   wide), and a name.
-- **Checked as you go:** a track that runs into itself, two parts too close
-  side by side, a corner too tight to drive, or a lap under 0.7 km or over
-  8 km is circled in red and says what to change; Race it waits till it's fixed.
+- **Bridges:** cross the road over itself (a figure of eight) and the later
+  pass round the lap goes over on a bridge, the earlier one under it: up to
+  two bridges, the roads crossing at 34 degrees or more, 260 m clear of the
+  start line, with room round the lap to climb 7 m (the road over rises,
+  the road under dips, both within the gradient limits; a deck and
+  abutments are built and the land under the bridge follows the road below).
+  The map draws the bridge over the road beneath.
+- **Checked as you go:** a crossing that can't take a bridge (too shallow,
+  too near the start, too soon round the lap), two parts too close side by
+  side, a corner too tight to drive, or a lap under 0.7 km or over 8 km is
+  circled in red and says what to change; Race it waits till it's fixed.
 - **Race it:** saved in My tracks and opened in Quick race (any car but the
   boats; every race type, time trial, qualifying, rain). Your tracks come
   after the circuits in the track picker.

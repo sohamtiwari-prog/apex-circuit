@@ -53,7 +53,18 @@ func _codes() -> void:
 	var kinds := []
 	for p in MyTracks.problems(eight, 1):
 		kinds.append(p["kind"])
-	_check(not kinds.is_empty() and kinds[0] == "cross", "a figure of eight is caught (%s)" % [kinds])
+	_check(not kinds.is_empty() and kinds[0] == "cross", "a small figure of eight crossing by the start line is caught (%s)" % [kinds])
+	# A proper one: a bridge.
+	var e8: Array = MyTracks.template("eight")
+	var e8p := MyTracks.sample(e8, 4.0)
+	var plan := MyTracks.bridge_plan(e8p, Track.straight_start(e8p, 4.0), 4.0)
+	_check(MyTracks.problems(e8, 1).is_empty() and (plan["bridges"] as Array).size() == 1, "the figure-of-eight shape: one bridge, nothing wrong")
+	# Shallow crossings and a third bridge aren't allowed.
+	var shallow := [Vector2(-700, -90), Vector2(0, 0), Vector2(700, 90), Vector2(850, 0), Vector2(700, -90), Vector2(0, 0.5), Vector2(-700, 90), Vector2(-850, 0)]
+	var texts := []
+	for p in MyTracks.problems(shallow, 1):
+		texts.append(p["text"])
+	_check(not texts.is_empty() and String(texts[0]).contains("shallow"), "two roads crossing at a shallow angle: no bridge (%s)" % [texts])
 	var tiny := [Vector2(0, 0), Vector2(80, 0), Vector2(80, 60), Vector2(0, 60)]
 	kinds = []
 	for p in MyTracks.problems(tiny, 1):
@@ -144,6 +155,28 @@ func _lap(t: Dictionary, car_id: String) -> void:
 	await physics_frame
 
 
+## A figure of eight: the road over the bridge clear of the road under it,
+## a deck under it, and a lap that goes over and under.
+func _bridge(t: Dictionary) -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var track := Track.new()
+	world.add_child(track)
+	track.build(String(t["id"]))
+	var ok: bool = track.bridges.size() == 1
+	var drop := 0.0
+	if ok:
+		drop = float(track.bridges[0]["drop"])
+	var steep := 0.0
+	var n := track.size()
+	for i in n:
+		steep = maxf(steep, absf(track.points[(i + 1) % n].y - track.points[i].y) / Track.SPACING)
+	_check(ok and drop >= 6.5 and steep <= 0.115, "%s/hills %d: a bridge, %.1f m over the road under it, never steeper than %.0f%%" % [t["style"], t["hills"], drop, steep * 100.0])
+	world.queue_free()
+	await physics_frame
+	await _lap(t, "gp26")
+
+
 func _race(t: Dictionary) -> void:
 	var save: Node = root.get_node("Save")
 	save.data = save.default_profile()
@@ -178,6 +211,9 @@ func _run() -> void:
 	await _lap(_make("kidney", "forest", 3), "gp26")
 	await _lap(_make("oval", "desert", 2, 2), "gp26")
 	await _lap(_make("club", "city", 1, 0), "kart")
+	# Figures of eight: over the bridge and under it, flat and in the mountains.
+	await _bridge(_make("eight", "park", 0))
+	await _bridge(_make("eight", "forest", 3))
 	var w := Node3D.new()
 	root.add_child(w)
 	var pit := Track.new()

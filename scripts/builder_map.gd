@@ -75,7 +75,11 @@ func set_layout(points: Array) -> void:
 func refresh() -> void:
 	_samples = MyTracks.sample(ctrl, 4.0) if ctrl.size() >= 3 else PackedVector2Array()
 	_start = Track.straight_start(_samples, 4.0) if _samples.size() > 20 else 0
+	bridges = MyTracks.bridge_plan(_samples, _start, 4.0)["bridges"] if _samples.size() > 20 else []
 	queue_redraw()
+
+
+var bridges: Array = []         # crossings that take a bridge (MyTracks.bridge_plan)
 
 
 func zoom_by(f: float) -> void:
@@ -160,8 +164,19 @@ func _draw_road() -> void:
 	draw_polyline(line, Color(0, 0, 0, 0.35), w + 9.0, true)
 	draw_polyline(line, verge, w + 4.0, true)
 	draw_polyline(line, Color("2a2b2e"), w, true)
-	# Which way round: chevrons every ~250 m.
 	var n := _samples.size()
+	# Bridges: the road going over drawn again on top, with its parapets
+	# and a shadow on the road below.
+	for b in bridges:
+		var o: int = b["over"]
+		var span := maxi(int(28.0 * _mpp / 4.0), int((half_width * 2.0 + 30.0) / 4.0))
+		var deck := PackedVector2Array()
+		for k in range(o - span, o + span + 1):
+			deck.append(to_px(_samples[posmod(k, n)]))
+		draw_polyline(deck, Color(0, 0, 0, 0.45), w + 16.0, true)
+		draw_polyline(deck, Color(0.78, 0.77, 0.74), w + 8.0, true)
+		draw_polyline(deck, Color("2a2b2e"), w, true)
+	# Which way round: chevrons every ~250 m.
 	var every := maxi(1, int(250.0 / 4.0))
 	for i in range(every / 2, n, every):
 		var p := to_px(_samples[i])

@@ -1,6 +1,7 @@
 extends SceneTree
-## A picture of Ise Bay's crossover with a car on each level.
-##   godot --rendering-method mobile --resolution 1600x720 --script res://tests/bridge_shot.gd -- <out.png> [side]
+## A picture of Ise Bay's crossover with a car on each level (or a drawn
+## figure of eight's: a third argument tpl-eight-<scenery>-<hills>).
+##   godot --rendering-method mobile --resolution 1600x720 --script res://tests/bridge_shot.gd -- <out.png> [side] [track]
 func _initialize() -> void:
 	_run()
 
@@ -11,7 +12,17 @@ func _run() -> void:
 	var save: Node = root.get_node("Save")
 	save.data = save.default_profile()
 	var st: Dictionary = save.data["settings"]
-	st["mode"] = "race"; st["laps"] = 2; st["opponents"] = 3; st["track"] = "isebay"; st["car"] = "gp26"
+	var tid := String(args[2]) if args.size() > 2 else "isebay"
+	if tid.begins_with("tpl-"):
+		var bits := tid.split("-")
+		var t := MyTracks.new_track(MyTracks.template(bits[1]), "Test " + bits[1])
+		t["style"] = bits[2]
+		t["hills"] = int(bits[3])
+		t["seed"] = 4242
+		t["id"] = MyTracks.make_id(t)
+		MyTracks.extra[t["id"]] = t
+		tid = String(t["id"])
+	st["mode"] = "race"; st["laps"] = 2; st["opponents"] = 3; st["track"] = tid; st["car"] = "gp26"
 	st["graphics"] = "high"; st["time_of_day"] = "day"; st["weather"] = "dry"
 	var race: Node = (load("res://scenes/race.tscn") as PackedScene).instantiate()
 	root.add_child(race)

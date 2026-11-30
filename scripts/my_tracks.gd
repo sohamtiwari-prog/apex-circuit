@@ -28,6 +28,13 @@ const MAX_LEN := 8000.0
 const MAX_POINTS := 160
 ## The area you draw in (m): what the builder's map shows.
 const AREA := Vector2(2400, 1350)
+## Where the loop crosses itself the later pass (round the lap from the
+## start line) goes over on a bridge, the earlier one under it: up to two,
+## crossing fairly squarely, with room each side for the road to climb.
+const MAX_BRIDGES := 2
+const BRIDGE_ANGLE := 0.6          # rad (34 degrees) between the roads at least
+const BRIDGE_RAMP := 150.0         # m of road each side of a crossing to climb and drop
+const BRIDGE_START := 260.0        # m clear of the start line (the grid and the pits)
 
 ## Tracks loaded but not saved (one opened from a code, or being test-driven
 ## from the builder): id -> track. Track.build() finds them here too.
@@ -270,6 +277,93 @@ static func sample(ctrl: Array, step := 4.0) -> PackedVector2Array:
 	return out
 
 
+## Where a sampled loop crosses itself: [{"i", "j": sample indices of the
+## two passes (i < j), "at": the crossing point, "angle": between the roads
+## (0 .. PI/2)}]. A grid of cells, so it's quick.
+static func crossings(pts: PackedVector2Array) -> Array:
+	var n := pts.size()
+	var out := []
+	if n < 8:
+		return out
+	var cell := 0.0
+	for i in mini(n, 50):
+		cell = maxf(cell, pts[i].distance_to(pts[(i + 1) % n]))
+	cell = maxf(cell * 2.5, 8.0)
+	var grid := {}
+	for i in n:
+		var key := Vector2i(int(floor(pts[i].x / cell)), int(floor(pts[i].y / cell)))
+		if not grid.has(key):
+			grid[key] = []
+		grid[key].append(i)
+	for i in n:
+		var a1 := pts[i]
+		var a2 := pts[(i + 1) % n]
+		var key := Vector2i(int(floor(a1.x / cell)), int(floor(a1.y / cell)))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for jv in grid.get(key + Vector2i(dx, dz), []):
+					var j: int = jv
+					if j <= i + 1 or (i == 0 and j == n - 1):
+						continue
+					var b1 := pts[j]
+					var b2 := pts[(j + 1) % n]
+					var hit: Variant = Geometry2D.segment_intersects_segment(a1, a2, b1, b2)
+					if hit == null:
+						continue
+					var da := (a2 - a1).normalized()
+					var db := (b2 - b1).normalized()
+					var ang := acos(clampf(absf(da.dot(db)), 0.0, 1.0))
+					out.append({"i": i, "j": j, "at": hit, "angle": ang})
+	return out
+
+
+## Which crossings take a bridge, and what's wrong with any that can't:
+## {"bridges": [crossing...], "problems": [problem...]}. `start`: the start
+## line's sample, `step`: metres between samples.
+static func bridge_plan(pts: PackedVector2Array, start: int, step: float) -> Dictionary:
+	var n := pts.size()
+	var ok := []
+	var bad := []
+	for x in crossings(pts):
+		var i: int = x["i"]
+		var j: int = x["j"]
+		var gap := absi(j - i)
+		gap = mini(gap, n - gap)
+		var from_start := INF
+		for k in [i, j]:
+			var d := absi(k - start)
+			from_start = minf(from_start, mini(d, n - d) * step)
+		var near_other := false
+		for b in ok:
+			for k in [i, j]:
+				for m in [int(b["i"]), int(b["j"])]:
+					var d := absi(k - m)
+					if mini(d, n - d) * step < BRIDGE_RAMP * 2.0:
+						near_other = true
+		var msg := ""
+		if float(x["angle"]) < BRIDGE_ANGLE:
+			msg = "Two roads cross at too shallow an angle for a bridge. Cross more squarely."
+		elif gap * step < BRIDGE_RAMP * 2.0 + 60.0:
+			msg = "The road crosses itself too soon to climb over. Make the loop bigger."
+		elif from_start < BRIDGE_START:
+			msg = "A bridge can't be this near the start line. Move the crossing along."
+		elif near_other:
+			msg = "Two crossings too close together. Space them out."
+		elif ok.size() >= MAX_BRIDGES:
+			msg = "Two bridges at most. Take one crossing out."
+		if msg != "":
+			bad.append({"kind": "cross", "at": x["at"], "text": msg})
+		else:
+			# The later pass round the lap (from the start line) goes over.
+			var li := posmod(i - start, n)
+			var lj := posmod(j - start, n)
+			var y: Dictionary = (x as Dictionary).duplicate()
+			y["over"] = j if lj > li else i
+			y["under"] = i if lj > li else j
+			ok.append(y)
+	return {"bridges": ok, "problems": bad}
+
+
 static func length_of(pts: PackedVector2Array) -> float:
 	var total := 0.0
 	for i in pts.size():
@@ -321,21 +415,14 @@ static func problems(ctrl: Array, width := 1) -> Array:
 		if not grid.has(key):
 			grid[key] = []
 		grid[key].append(i)
-	var found_cross := false
-	for i in n:
-		var a1 := pts[i]
-		var a2 := pts[(i + 1) % n]
-		for j in range(i + 2, n):
-			if i == 0 and j == n - 1:
-				continue
-			var b1 := pts[j]
-			var b2 := pts[(j + 1) % n]
-			if Geometry2D.segment_intersects_segment(a1, a2, b1, b2) != null:
-				out.append({"kind": "cross", "at": a1, "text": "The track runs into itself. Bridges aren't possible here: move one part away."})
-				found_cross = true
-				break
-		if found_cross:
-			break
+	var plan := bridge_plan(pts, Track.straight_start(pts, step), step)
+	out.append_array(plan["problems"])
+	var found_cross := not (plan["problems"] as Array).is_empty()
+	# (Round a bridge the two roads are meant to be close: one goes over.)
+	var spared: Array = []
+	for b in plan["bridges"]:
+		spared.append(b["at"])
+	var spare_r := gap + 70.0
 	if not found_cross:
 		for i in n:
 			var key := Vector2i(int(floor(pts[i].x / cell)), int(floor(pts[i].y / cell)))
@@ -346,6 +433,12 @@ static func problems(ctrl: Array, width := 1) -> Array:
 						var arc := absi(int(j) - i)
 						arc = mini(arc, n - arc)
 						var d := pts[i].distance_to(pts[j])
+						var by_bridge := false
+						for at in spared:
+							if pts[i].distance_to(at) < spare_r:
+								by_bridge = true
+						if by_bridge:
+							continue
 						# Close in space, but a long way apart round the lap.
 						if d < gap and arc * step > d * 3.0 + 40.0:
 							hit = true
@@ -437,6 +530,13 @@ static func template(kind: String) -> Array:
 			raw = [Vector2(-500, 220), Vector2(-150, 260), Vector2(200, 250), Vector2(470, 200), Vector2(560, 60),
 				Vector2(500, -100), Vector2(320, -160), Vector2(150, -60), Vector2(-20, -40), Vector2(-160, -170),
 				Vector2(-380, -230), Vector2(-560, -130), Vector2(-600, 60)]
+		"eight":
+			# A figure of eight: two loops, the diagonals crossing in the
+			# middle on a bridge, long straights along the loops' tops.
+			raw = [Vector2(-150, 200), Vector2(150, -200), Vector2(260, -320), Vector2(420, -360), Vector2(1000, -360),
+				Vector2(1130, -280), Vector2(1150, 40), Vector2(1060, 260), Vector2(800, 340), Vector2(420, 330),
+				Vector2(150, 200), Vector2(-150, -200), Vector2(-260, -320), Vector2(-420, -360), Vector2(-1000, -360),
+				Vector2(-1130, -280), Vector2(-1150, 40), Vector2(-1060, 260), Vector2(-800, 340), Vector2(-420, 330)]
 		"club":
 			raw = []
 			for v in Track.KESTREL_LAYOUT:
