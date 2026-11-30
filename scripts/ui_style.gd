@@ -276,6 +276,8 @@ static func _button_styles(b: Button, fill: Color, text: Color, pressed_fill: Co
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.add_theme_color_override("font_color", text)
 	b.add_theme_color_override("font_hover_color", text)
+	b.add_theme_color_override("font_focus_color", text)          # (a game controller's ring is on it)
+	b.add_theme_color_override("font_hover_pressed_color", pressed_text)
 	b.add_theme_color_override("font_pressed_color", pressed_text)
 	b.add_theme_color_override("font_disabled_color", Color(text, 0.45))
 

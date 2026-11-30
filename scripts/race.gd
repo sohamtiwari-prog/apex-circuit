@@ -148,6 +148,7 @@ var _rank_wanted := false          # a new best went up: say where it puts you i
 var save: Node                     # the Save autoload, looked up at runtime
 var net: NetRace = null            # multiplayer session, if any
 var Net: Node                      # the Net autoload, looked up at runtime
+var Pad: Node                      # game controllers (scripts/pad.gd), likewise
 var _tod := ""
 var replay: Replay
 ## Career / championship event being raced ({} for a quick race); see
@@ -191,6 +192,7 @@ func _ready() -> void:
 	UIStyle.use("board")
 	save = get_node("/root/Save")
 	Net = get_node("/root/Net")
+	Pad = get_node("/root/Pad")
 	car_id = String(save.get_setting("car"))
 	track_id = String(save.get_setting("track"))
 	mode = String(save.get_setting("mode"))
@@ -319,6 +321,10 @@ func _ready() -> void:
 	add_child(engineer)
 	engineer.setup(self)
 	_setup_damage()
+	# Touch the screen again after using a pad: the on-screen controls return.
+	Pad.used_changed.connect(func(on: bool):
+		if not on and pad_driving() and not hud.touch.visible:
+			hud.touch.visible = true)
 	if mode == "race":
 		control = RaceControl.new()
 		add_child(control)
@@ -974,8 +980,29 @@ func _notification(what: int) -> void:
 			save.save()
 
 
+## A game controller drives (scripts/pad.gd): its buttons are the car's,
+## not the screen's, until the pause menu, the results or a replay.
+func pad_driving() -> bool:
+	return hud != null and not hud.pause_panel.visible and not _results_shown and not (replay != null and replay.playing) and not spectating
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if replay.playing:
+		return
+	if event is InputEventJoypadButton and event.pressed:
+		match (event as InputEventJoypadButton).button_index:
+			JOY_BUTTON_START:
+				if not _results_shown:
+					hud.set_paused(not hud.pause_panel.visible)
+			JOY_BUTTON_Y:
+				if pad_driving():
+					_cycle_camera()
+			JOY_BUTTON_BACK:
+				if pad_driving() and state != State.GRID:
+					_reset_to_track(player, true)
+			JOY_BUTTON_RIGHT_SHOULDER:
+				if pad_driving() and weekend != null and mode == "race":
+					weekend.toggle_box()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -1022,6 +1049,14 @@ func _read_input() -> void:
 	if thumbs.is_valid():
 		var raw: Array = thumbs.call()
 		steer = raw[0]; gas = raw[1]; brk = raw[2]
+
+	# A game controller (scripts/pad.gd), once it's being used.
+	if Pad.active:
+		var p: Vector3 = Pad.drive()
+		steer = p.x; gas = p.y; brk = p.z
+		if t.visible:
+			t.visible = false             # (back when the screen is touched)
+			t.release_all()
 
 	# Keyboard, for testing on a computer.
 	if Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_A):

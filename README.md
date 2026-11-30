@@ -440,6 +440,16 @@ out as soon as you steer (Moderate adds half as much), so you can always use
 can accelerate, yellow where you'll need to ease off, red where you must brake
 now for what's coming at your current speed.
 
+**Game controllers** (Xbox, PlayStation, Switch Pro, clip-on phone pads;
+Bluetooth or USB, on Android, iPhone/iPad and in the browser): just start
+using one. Left stick or d-pad steers, RT/R2 (or A/Cross) is the throttle,
+LT/L2 (or X/Square) the brake; Y/Triangle changes camera, Start pauses,
+View/Share resets the car, RB/R1 calls a pit stop. The on-screen controls
+step aside while the pad drives and come back when you touch the screen.
+In the menus a yellow ring follows the d-pad or stick, A presses and B goes
+back (scripts/pad.gd; tests/pad_test.gd). Drawing a track in the track
+builder still needs a finger.
+
 ## Career, garage and championships
 
 - **Home screen:** Career, Championship, Quick race, Friends and Garage,
