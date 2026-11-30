@@ -66,6 +66,7 @@ func _ready() -> void:
 		Net.set_meta("settings", _default_settings())
 	if Net.is_online() and Net.my_id != 0:
 		Net.start_info = {}
+		_quick = bool(Net.get_meta("quick", false))
 		_show_lobby()
 		# Back from a race: ranks may have gone up.
 		if Net.is_host():
@@ -218,7 +219,11 @@ func _build_connect_view() -> void:
 
 	# Online.
 	var online := _section(cols, "Online", "Friends anywhere, over mobile data or any Wi-Fi. Create a game and send them its 4-letter code. Uses free public servers: nothing to set up.")
-	var host_online := UIStyle.go_button("Create an online game", func(): _create_online(), 30)
+	var qm := UIStyle.go_button("Quick match: race anyone", func(): _quick_match(), 30)
+	qm.custom_minimum_size = Vector2(0, 66)
+	online.add_child(qm)
+	online.add_child(UIStyle.label("Joins a race other drivers are waiting in, or starts one they can join.", 18, UIStyle.FOG, "medium"))
+	var host_online := UIStyle.button("Create a game for friends", func(): _create_online(), false, 26)
 	host_online.custom_minimum_size = Vector2(0, 66)
 	online.add_child(host_online)
 	var coderow := HBoxContainer.new()
@@ -491,7 +496,10 @@ func _show_lobby() -> void:
 func _refresh_lobby() -> void:
 	var host: bool = Net.is_host()
 	_invite_row.visible = Net.transport == "online" or Net.transport == "public"
-	if _invite_row.visible:
+	if _quick:
+		_title.text = "Quick match  %s" % Net.room_code
+		_subtitle.text = _quick_note()
+	elif _invite_row.visible:
 		_title.text = "Game code  %s" % Net.room_code
 		_subtitle.text = "Friends anywhere open Friends, type this code under Online and tap Join."
 	else:
@@ -590,7 +598,8 @@ func _step_track(d: int) -> void:
 func _enter_as_host() -> void:
 	_players().clear()
 	_players()[1] = {"name": _my_name(), "car": String(save.get_setting("car")), "team": int(save.get_setting("team")), "rp": _my_rp(), "paint": _my_paint()}
-	Net.set_meta("settings", _default_settings())
+	Net.set_meta("settings", _quick_settings() if _quick else _default_settings())
+	Net.set_meta("quick", _quick)
 	_show_status("", UIStyle.FOG)
 	_show_lobby()
 
@@ -616,6 +625,7 @@ func _on_peer_left(id: int) -> void:
 
 
 func _on_closed(reason: String) -> void:
+	_end_quick()
 	_players().clear()
 	_show_connect()
 	_show_status(reason, UIStyle.YELLOW)
@@ -681,6 +691,8 @@ func _start_race() -> void:
 		pool.shuffle()
 		tracks.append_array(pool.slice(0, rounds - 1))
 		st["series"] = {"round": 0, "rounds": rounds, "tracks": tracks, "points": {}}
+	if _mm != null:
+		_mm.stop_advert()
 	var info := make_start(st, _players())
 	Net.start_info = info
 	Net.send(0, {"t": "start", "info": info})
@@ -808,7 +820,109 @@ func go_back() -> void:
 	_to_menu()
 
 
+# ------------------------------------------------------------ quick match
+
+## Quick match (scripts/matchmaker.gd): join a race strangers are waiting
+## in, or host one and let them find it. The host's race starts 20 s after a
+## second driver arrives (or when the host taps Start: bots fill the rest).
+const QUICK_WAIT := 20.0
+var _quick := false
+var _mm: Matchmaker
+var _qm_t := -1.0
+var _qm_n := 0
+
+
+func _quick_match() -> void:
+	if _server_url() != "":
+		_show_status("Quick match uses the free online servers: clear the Own server box first.", UIStyle.YELLOW)
+		return
+	_quick = true
+	_show_status("Looking for a race to join…", UIStyle.FOG)
+	var mm := _matchmaker()
+	if not mm.found.is_connected(_on_match_found):
+		mm.found.connect(_on_match_found)
+	mm.search()
+
+
+func _matchmaker() -> Matchmaker:
+	if _mm == null:
+		_mm = Matchmaker.new()
+		_mm.proto = Net.PROTOCOL
+		_mm.url = String(Net.public_brokers[0])
+		add_child(_mm)
+	return _mm
+
+
+func _on_match_found(code: String) -> void:
+	if not _quick:
+		return
+	if code != "":
+		_show_status("Found a race (%s): joining…" % code, UIStyle.FOG)
+		Net.join_public(code)
+	else:
+		_show_status("No race waiting: starting one for others to join…", UIStyle.FOG)
+		Net.host_public(_my_name())
+
+
+## A quick match: a Grand Prix circuit at random (karts: a kart track), 3
+## laps, 12 cars, everything on.
+func _quick_settings() -> Dictionary:
+	var pool: Array = []
+	for t in Track.ids_for(String(save.get_setting("car"))):
+		if not MyTracks.is_mine(t):
+			pool.append(t)
+	var st := _default_settings()
+	st["track"] = pool[randi() % pool.size()] if not pool.is_empty() else st["track"]
+	st["laps"] = 3
+	st["grid"] = 12
+	st["difficulty"] = "medium"
+	st["tod"] = "auto"
+	st["weather"] = "dry"
+	st["party"] = "race"
+	st["pits"] = "on"
+	st["rules"] = "on"
+	st["damage"] = "on"
+	return st
+
+
+func _quick_note() -> String:
+	var n := _players().size()
+	if not Net.is_host():
+		return "Racing drivers from anywhere. The host's race starts soon."
+	if n < 2:
+		return "Waiting for other drivers to find this race… or tap Start race and race the bots."
+	return "Starting in %d s. More drivers can still join." % int(ceil(maxf(_qm_t, 0.0)))
+
+
+func _end_quick() -> void:
+	if _mm != null:
+		_mm.stop_advert()
+	_quick = false
+	_qm_t = -1.0
+	Net.set_meta("quick", false)
+
+
+func _process(delta: float) -> void:
+	if not _quick or not Net.is_host() or not _lobby_view.visible:
+		return
+	var n := _players().size()
+	if n != _qm_n:
+		_qm_n = n
+		_matchmaker().advertise(Net.room_code, n, String(_settings().get("track", "")))
+	if n >= 2:
+		if _qm_t < 0.0:
+			_qm_t = QUICK_WAIT
+		_qm_t -= delta
+		_subtitle.text = _quick_note()
+		if _qm_t <= 0.0 or n >= Matchmaker.MAX_PLAYERS:
+			_qm_t = -1.0
+			_start_race()
+	else:
+		_qm_t = -1.0
+
+
 func _to_menu() -> void:
+	_end_quick()
 	Net.stop_discovery()
 	Net.leave()
 	get_tree().change_scene_to_file("res://scenes/hub.tscn")

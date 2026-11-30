@@ -414,6 +414,18 @@ what it comes to (top speed, grip at 200 km/h, against the car's own);
 
 ## Racing with friends
 
+**Quick match** (Friends > Online): race anyone. It looks for a race other
+drivers are waiting in and joins it; if there isn't one it starts one that
+others find. A quick match is a Grand Prix circuit at random (a kart track
+in a kart), 3 laps, 12 cars, tyres, damage and penalties on; it starts 20 s
+after a second driver arrives (the host can start sooner and race bots).
+How it works: the host posts an advert on the free public MQTT server
+(retained, refreshed every 5 s, cleared when the race starts; the game's
+protocol number is in the topic so only matching versions see it), and a
+searcher listens for 2.5 s and joins the one with the most drivers,
+ignoring stale adverts (scripts/matchmaker.gd; tests/quick_match_test.gd
+runs two phones against a local broker).
+
 **Party modes** (the host's last chip in the lobby):
 - **Normal race.**
 - **Eliminator:** the last cars are out at the end of every lap (several a
