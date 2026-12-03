@@ -1207,6 +1207,12 @@ func _build_terrain(mat: Material) -> void:
 		# Push down every vertex of every triangle that touches the road or the
 		# verges (out to a grid step past them), so a steep bank behind the
 		# barrier can't slant up through the verge.
+		# (How fast the road actually turns here: curv is smoothed, and in a
+		# kart hairpin the samples fan out faster than it says.)
+		var tp := Vector2(tangents[(i - 1 + n) % n].x, tangents[(i - 1 + n) % n].z).normalized()
+		var tn := Vector2(tangents[(i + 1) % n].x, tangents[(i + 1) % n].z).normalized()
+		var span := maxf(Vector2(points[(i + 1) % n].x - points[(i - 1 + n) % n].x, points[(i + 1) % n].z - points[(i - 1 + n) % n].z).length(), 0.1)
+		var kc := maxf(absf(curv[i]), absf(tp.angle_to(tn)) / span)
 		var extra := 2.5 + _tstep + 1.0
 		var reach := maxf(wall_at(i, -1.0), wall_at(i, 1.0)) + extra + _tstep
 		var ix0 := int(floor((p.x - reach - _tx0) / _tstep))
@@ -1218,7 +1224,7 @@ func _build_terrain(mat: Material) -> void:
 				var rel := Vector2(_tx0 + ix * _tstep - p.x, _tz0 + iz * _tstep - p.z)
 				var lat := rel.dot(r)
 				# Samples fan out on the outside of corners: widen the slab there.
-				if absf(rel.dot(t)) > 1.3 * (1.0 + absf(lat * curv[i])) + 0.3:
+				if absf(rel.dot(t)) > 1.3 * (1.0 + absf(lat * kc)) + 0.3:
 					continue
 				if absf(lat) <= wall_at(i, signf(lat)) + extra:
 					var k := iz * _tw + ix
