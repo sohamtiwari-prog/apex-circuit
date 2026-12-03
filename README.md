@@ -68,6 +68,7 @@ and no pit lane), and only karts race there:
 | **Pinecrest Kart Circuit** | hairpins in the pines | 1.19 km |
 | **Harbourline Karting** | two hairpins by the water | 1.57 km |
 | **Red Rock Raceway** | fast sweepers in the canyon | 1.28 km |
+| **Mills Mills** | eight corners and two hairpins, drawn by Soham | 1.55 km |
 
 (Their layouts are drawn in tools/kart_track.py.)
 

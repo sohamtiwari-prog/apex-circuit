@@ -13,7 +13,7 @@ const POINTS := [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 ## its own calendar; `field` cars, `laps` a round, AI `skill` around.
 const CLASSES := [
 	{"id": "kart", "name": "Karting Championship", "cars": ["kart"], "field": 12, "laps": 6, "skill": 0.88,
-		"rounds": ["pinecrest", "redrock", "harbourline", "redrock", "pinecrest", "harbourline"]},
+		"rounds": ["pinecrest", "redrock", "harbourline", "mills", "redrock", "mills"]},
 	{"id": "f4", "name": "F4 Championship", "cars": ["f4"], "field": 16, "laps": 4, "skill": 0.9,
 		"rounds": ["kestrel_park", "styria", "pannonia", "silvermoor", "duinen", "brianza"]},
 	{"id": "f3", "name": "F3 Championship", "cars": ["f3"], "field": 20, "laps": 3, "skill": 0.92,
