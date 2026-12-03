@@ -49,7 +49,7 @@ const CATALOG := [
 	{"id": "pinecrest", "name": "Pinecrest Kart Circuit", "desc": "Kart circuit · 1.19 km · hairpins in the pines", "style": "forest", "kart": true},
 	{"id": "harbourline", "name": "Harbourline Karting", "desc": "Kart circuit · 1.57 km · two hairpins by the water", "style": "city", "kart": true},
 	{"id": "redrock", "name": "Red Rock Raceway", "desc": "Kart circuit · 1.28 km · fast sweepers in the canyon", "style": "desert", "kart": true},
-	{"id": "mills", "name": "Mills Mills", "desc": "Kart circuit · 1.55 km · eight corners, two hairpins", "style": "park", "kart": true},
+	{"id": "mills", "name": "Mills Mills", "desc": "Kart circuit · 1.00 km · eight corners, two hairpins", "style": "park", "kart": true},
 	# Powerboat courses: laps round buoys on open water (only boats race here).
 	{"id": "lago_brisa", "name": "Lago Brisa", "desc": "Powerboat course · lake in the hills · long straights, buoy hairpins", "style": "park", "water": "lake"},
 	{"id": "porto_solmar", "name": "Porto Solmar Harbour", "desc": "Powerboat course · city harbour · tight and twisty by the quays", "style": "city", "water": "harbour"},
