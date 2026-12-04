@@ -1806,6 +1806,25 @@ func _derive_walls() -> void:
 		else:
 			wall_left = out
 
+## Room above a point on a barrier line before another stretch of road
+## (a bridge over it), less a margin for the cars up there; INF if none.
+func _headroom(at: Vector3) -> float:
+	var room := INF
+	var reach := road_half + KERB_W + 6.0
+	var cx := int(floor(at.x / GRID))
+	var cz := int(floor(at.z / GRID))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var key := Vector2i(cx + dx, cz + dz)
+			if not _grid.has(key):
+				continue
+			for j in _grid[key]:
+				var q: Vector3 = points[j]
+				if q.y - at.y > 1.5 and Vector2(q.x - at.x, q.z - at.z).length() < reach:
+					room = minf(room, q.y - at.y - 0.6)
+	return room
+
+
 ## Invisible collision boxes along both barrier lines (the visible
 ## barriers are drawn by Trackside).
 func _build_walls() -> void:
@@ -1836,7 +1855,11 @@ func _build_walls() -> void:
 			var thick := 2.6
 			if dist_to_centerline(mid + outward * 3.2, oi + 4.0) < oi + 2.0:
 				thick = 0.8
-			var height := 3.6
+			# (5 m: a car that hits the wall at 300 km/h can be thrown a few
+			# metres up; it must still land on the right side. Under a bridge
+			# it stops short of the road above.)
+			var height := minf(5.0, _headroom(mid + outward * (thick * 0.5 - 0.35)) - GROUND_Y + 0.3)
+			height = maxf(height, 1.2)
 			var cs := CollisionShape3D.new()
 			var shape := BoxShape3D.new()
 			shape.size = Vector3(thick, height, length + 0.6)
