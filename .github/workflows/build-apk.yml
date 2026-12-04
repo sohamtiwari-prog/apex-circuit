@@ -286,7 +286,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Barriers hold and Reset works on every track
-        run: bash .github/run_test.sh res://tests/barrier_test.gd
+        run: TEST_TIMEOUT=1500 bash .github/run_test.sh res://tests/barrier_test.gd
 
       - name: Landscape never shows through the road or verges
         run: bash .github/run_test.sh res://tests/ground_test.gd

@@ -3,7 +3,7 @@
 # and script errors into GitHub annotations so they show on the run summary.
 set -u
 LOG=$(mktemp)
-timeout 900 ~/godot/godot --headless --fixed-fps 120 --script "$1" > "$LOG" 2>&1
+timeout "${TEST_TIMEOUT:-900}" ~/godot/godot --headless --fixed-fps 120 --script "$1" > "$LOG" 2>&1
 CODE=$?
 grep -v -e 'Parameter "m" is null' -e 'mesh_storage.h' -e '^$' "$LOG"
 grep -E "FAIL|SCRIPT ERROR|Parse Error" "$LOG" | head -20 | sed "s|^|::error title=$1::|"
