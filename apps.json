@@ -23,12 +23,12 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "0.1.110",
-          "buildVersion": "110",
-          "date": "2026-12-03T04:35:11Z",
-          "localizedDescription": "Landscape stays under the verge in kart hairpins",
-          "downloadURL": "https://github.com/sohamtiwari-prog/apex-circuit/releases/download/v0.1.110/ApexCircuit-iPhone.ipa",
-          "size": 28044334,
+          "version": "0.1.116",
+          "buildVersion": "116",
+          "date": "2026-12-04T05:46:53Z",
+          "localizedDescription": "Pit stuck test: 'racing again' is judged over the last two seconds",
+          "downloadURL": "https://github.com/sohamtiwari-prog/apex-circuit/releases/download/v0.1.116/ApexCircuit-iPhone.ipa",
+          "size": 30810855,
           "minOSVersion": "14.0"
         }
       ],
@@ -41,11 +41,11 @@
           "NSPhotoLibraryUsageDescription": ""
         }
       },
-      "version": "0.1.110",
-      "versionDate": "2026-12-03T04:35:11Z",
-      "versionDescription": "Landscape stays under the verge in kart hairpins",
-      "downloadURL": "https://github.com/sohamtiwari-prog/apex-circuit/releases/download/v0.1.110/ApexCircuit-iPhone.ipa",
-      "size": 28044334
+      "version": "0.1.116",
+      "versionDate": "2026-12-04T05:46:53Z",
+      "versionDescription": "Pit stuck test: 'racing again' is judged over the last two seconds",
+      "downloadURL": "https://github.com/sohamtiwari-prog/apex-circuit/releases/download/v0.1.116/ApexCircuit-iPhone.ipa",
+      "size": 30810855
     }
   ],
   "news": []
