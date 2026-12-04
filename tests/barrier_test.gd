@@ -60,7 +60,13 @@ func _run() -> void:
 					worst = maxf(worst, lat)
 					# Beyond the barrier where the car actually is.
 					if lat > track.wall_at(hint, signf(lat_s)) + 2.0:
-						beyond = maxf(beyond, lat)
+						# (Checked against the nearest stretch anywhere too: the
+						# running index can lose its place when a car spins.)
+						var g: int = track.nearest_index(car.global_position, -1)
+						var lat_g: float = track.lateral(car.global_position, g)
+						if absf(lat_g) > track.wall_at(g, signf(lat_g)) + 2.0:
+							beyond = maxf(beyond, minf(lat, absf(lat_g)))
+							print("    escape at %d%s: %.1f m out (running index %d, nearest %d), %.1f m up" % [idx, "R" if side > 0 else "L", absf(lat_g), hint, g, car.global_position.y - track.points[g].y])
 					if car.global_position.y < track.points[hint].y - 4.0:
 						worst = 999.0
 				var w: float = track.wall_at(idx, side)
