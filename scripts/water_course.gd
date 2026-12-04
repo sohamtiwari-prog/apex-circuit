@@ -37,7 +37,7 @@ func build(t: Track, water_kind: String) -> void:
 	shore_at = t.road_half + (70.0 if kind == "lake" else 38.0)
 	# Calm on a fine day; in the wet the wind gets up and so does the chop.
 	var rough := 0.7 if kind == "lake" else 0.5
-	var sv := get_node_or_null("/root/Save")
+	var sv := get_node_or_null("/root/Save") if is_inside_tree() else null
 	if sv != null and String(sv.get_setting("weather")) == "wet":
 		rough *= 1.8
 	water = Water.create(self, "lake" if kind == "lake" else "harbour", 0.0, rough)

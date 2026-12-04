@@ -1027,6 +1027,11 @@ func _build_ground() -> void:
 	var base := _ground_color()
 	mat.set_shader_parameter("base_color", base)
 	mat.set_shader_parameter("noise_tex", _noise_texture(0.02, Color(0, 0, 0), Color(1, 1, 1)))
+	# Tufts and hollows in the turf: a bump that catches the sun close up.
+	var bump := _noise_texture(0.09, Color(0, 0, 0), Color(1, 1, 1))
+	bump.as_normal_map = true
+	bump.bump_strength = 7.0
+	mat.set_shader_parameter("tuft_normal", bump)
 	match style:
 		"desert":
 			mat.set_shader_parameter("alt_color", base.lightened(0.04))

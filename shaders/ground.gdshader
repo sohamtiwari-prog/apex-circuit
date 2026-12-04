@@ -7,6 +7,8 @@ uniform float stripe_width = 7.0;
 uniform float stripe_strength = 1.0;
 uniform vec3 far_color : source_color = vec3(0.25, 0.42, 0.2);
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D tuft_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float tufts = 1.0;           // how bumpy the turf is close up
 // Away from the circuit (vertex alpha -> 1): rough land in patches, no mowing.
 uniform vec3 wild_color : source_color = vec3(0.2, 0.36, 0.13);
 uniform vec3 wild_color2 : source_color = vec3(0.3, 0.38, 0.16);
@@ -59,4 +61,11 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = 0.93;
 	SPECULAR = 0.2;
+	// Tufts close up (two scales, so no pattern repeats), a gentle roll
+	// further out; flat in the distance, where it would only shimmer.
+	vec3 tuft = mix(texture(tuft_normal, p * 0.21).rgb, texture(tuft_normal, p * 0.83).rgb, 0.5);
+	vec3 roll = texture(tuft_normal, p * 0.031).rgb;
+	float near = 1.0 - smoothstep(25.0, 90.0, dist);
+	NORMAL_MAP = mix(roll, tuft, near);
+	NORMAL_MAP_DEPTH = tufts * blades * mix(0.35, 1.0, near) * (1.0 - smoothstep(200.0, 500.0, dist));
 }

@@ -1835,6 +1835,8 @@ func _reward_column(cols: Control, reward: Dictionary, rank: Dictionary) -> void
 	if not rank.is_empty():
 		col.add_child(UIStyle.label("+%d RP   %s" % [int(rank["after"]) - int(rank["before"]), Ranks.tier_name(int(rank["after"]))], 22, Ranks.tier_color(int(rank["after"])), "bold", true))
 	# New stars light up one by one.
+	if got <= int(reward["prev"]):
+		return
 	var tw := create_tween()
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	for s in range(int(reward["prev"]) + 1, got + 1):
@@ -2159,6 +2161,13 @@ func _process(delta: float) -> void:
 	if _pen_time > 0.0:
 		_pen_time -= delta
 		_pen_card.modulate.a = clampf(_pen_time / 0.4, 0.0, 1.0)      # (fades out)
+		# (Kept under the running order board, which can open, or grow,
+		# while the card is up.)
+		var top := (_board.offset_top + _board.size.y + 10.0) if _board != null and _board.visible else 122.0
+		if absf(top - _pen_card.offset_top) > 0.5:
+			var h := _pen_card.size.y
+			_pen_card.offset_top = top
+			_pen_card.offset_bottom = top + h
 		if _pen_time <= 0.0:
 			_pen_card.visible = false
 	if _rc_time > 0.0:

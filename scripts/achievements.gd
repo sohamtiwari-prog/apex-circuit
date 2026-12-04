@@ -148,7 +148,7 @@ static func toast(at: Node, titles: Array) -> void:
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	at.get_tree().root.add_child(layer)
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UIStyle.panel(Color(UIStyle.INK, 0.94), false, UIStyle.APEX, 6))
+	p.add_theme_stylebox_override("panel", UIStyle.panel(Color(UIStyle.TARMAC, 0.97), false, UIStyle.APEX, 6))
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	p.offset_left = -300
 	p.offset_right = 300

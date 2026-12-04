@@ -71,11 +71,19 @@ void fragment() {
 	float on_kerb = step(road_half, lat) * step(lat, road_half + kerb_w) * paint;
 	float kerb_rub = on_kerb * (1.0 - smoothstep(road_half, road_half + kerb_w, lat)) * smoothstep(0.45, 0.8, texture(grain, vec2(UV2.x * 0.9, UV.y * 0.12)).r);
 	paint_c *= 1.0 - 0.55 * kerb_rub;
+	// Wide painted run-off beyond the kerbs: a coat of paint on rough
+	// asphalt, faded by the sun and dusty, not a flat sheet of colour.
+	float wide = step(road_half + kerb_w + 0.4, lat) * paint;
+	float pl = dot(paint_c, vec3(0.2126, 0.7152, 0.0722));
+	vec3 faded = mix(vec3(pl), paint_c, 0.78) * (0.8 + 0.32 * g2) * (0.88 + 0.24 * g3) * (0.86 + 0.28 * stones);
+	paint_c = mix(paint_c, faded, wide);
 	vec3 col = paint_c;
 	col = mix(col, asphalt_c, asphalt);
 	col = mix(col, gravel_c, gravel);
 	// Run-off asphalt: coarser and dustier than the track, in patches.
 	vec3 runoff_c = c * (0.8 + 0.3 * g2) * (0.86 + 0.28 * g3) * (1.0 - 0.08 * patches) * (0.8 + 0.4 * stones);
+	float rl = dot(runoff_c, vec3(0.2126, 0.7152, 0.0722));
+	runoff_c = mix(vec3(rl), runoff_c, 0.78);        // (painted run-off fades like the paint)
 	col = mix(col, runoff_c, runoff);
 	// The rubbered line has a slight sheen; paint is smoother than asphalt.
 	float rough = mix(0.8, 0.6, rub);
