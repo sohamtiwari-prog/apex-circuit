@@ -209,6 +209,11 @@ func save() -> void:
 	if data.is_empty():
 		return
 	var text := JSON.stringify(data, "\t")
+	if text.contains("nan") or text.contains("inf"):
+		# (A stray NaN or infinity anywhere would make the whole file
+		# unreadable JSON, and every later save would be refused.)
+		_finite(data)
+		text = JSON.stringify(data, "\t")
 	var f := FileAccess.open(TMP_PATH, FileAccess.WRITE)
 	if f == null:
 		push_error("Save: cannot open temp file (%s)" % FileAccess.get_open_error())
@@ -226,6 +231,24 @@ func save() -> void:
 		DirAccess.remove_absolute(SAVE_PATH)
 		DirAccess.rename_absolute(TMP_PATH, SAVE_PATH)
 	saved.emit()
+
+
+## Replaces any NaN or infinite number in v (in place) with 0.
+static func _finite(v: Variant) -> void:
+	if v is Dictionary:
+		for k in v:
+			var x: Variant = v[k]
+			if x is float and not is_finite(x):
+				v[k] = 0.0
+			elif x is Dictionary or x is Array:
+				_finite(x)
+	elif v is Array:
+		for i in (v as Array).size():
+			var x: Variant = v[i]
+			if x is float and not is_finite(x):
+				v[i] = 0.0
+			elif x is Dictionary or x is Array:
+				_finite(x)
 
 
 func _read(path: String) -> Variant:

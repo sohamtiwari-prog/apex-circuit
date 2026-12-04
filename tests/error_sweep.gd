@@ -72,6 +72,11 @@ func _race(tid: String, car_id: String, k: int, laps: int) -> void:
 	while t < limit and not race._results_shown:
 		await physics_frame
 		t += 1
+		# (Past the qualifying classification: the tyre choice waits for a tap.)
+		var wk = race.weekend
+		if wk != null and wk.quali_done and int(race.state) == 3 and not wk.in_quali and race.hud.results_panel.visible:
+			wk._end_qualifying()
+			race.hud.results_panel.visible = false
 		if t % 12 != 0:
 			continue
 		for e in race.entrants:
