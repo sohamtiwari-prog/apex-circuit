@@ -24,7 +24,6 @@ var _lod_wait := 0.0
 var front_wing: MeshInstance3D
 var _wing_decals: MeshInstance3D
 var _extra_paint: Array = []
-var _wing_level := 0
 
 ## Beyond this distance (m) the car is drawn as one merged mesh.
 const LOD_DISTANCE := 50.0
@@ -1006,62 +1005,6 @@ func _build_front_wing() -> void:
 	front_wing.name = "FrontWing"
 	front_wing.mesh = mesh
 	add_child(front_wing)
-
-
-## 0 as built; 1 bent (one side dropped, an endplate hanging); 2 gone (it
-## flies off as debris).
-func set_wing_damage(level: int) -> void:
-	if front_wing == null or level == _wing_level:
-		return
-	var was := _wing_level
-	_wing_level = level
-	# Bent round where it meets the nose.
-	var pivot := Vector3(0, _h(0.12), 2.75)
-	var rot := Basis()
-	if level == 1:
-		rot = Basis.from_euler(Vector3(deg_to_rad(7.0), deg_to_rad(-6.0), deg_to_rad(12.0)))
-	var xf := Transform3D(Basis(), pivot) * Transform3D(rot, Vector3(0, -0.04 if level == 1 else 0.0, 0)) * Transform3D(Basis(), -pivot)
-	front_wing.transform = xf
-	if level == 2 and was < 2 and is_inside_tree():
-		_wing_debris()
-	front_wing.visible = level < 2
-	# The far version is merged from the parts as they are now.
-	if _far != null:
-		_far.queue_free()
-		_far = null
-		front_wing.visibility_range_end = 0.0
-		build_far_lod()
-
-
-## The wing tumbling away down the road (a copy of it, for a few seconds).
-func _wing_debris() -> void:
-	var car := get_parent() as RigidBody3D
-	var rb := RigidBody3D.new()
-	rb.collision_layer = 0
-	rb.collision_mask = 1
-	rb.mass = 8.0
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.6, 0.12, 0.45) * (front_wing.global_basis.get_scale().x)
-	cs.shape = box
-	rb.add_child(cs)
-	var mi := MeshInstance3D.new()
-	mi.mesh = front_wing.mesh
-	mi.position = -Vector3(0, _h(0.1), 2.75)
-	mi.scale = front_wing.global_basis.get_scale()
-	mi.position *= mi.scale.x
-	rb.add_child(mi)
-	var world: Node = car.get_parent() if car != null and car.get_parent() != null else get_tree().current_scene
-	if world == null:
-		return
-	world.add_child(rb)
-	rb.global_transform = Transform3D(front_wing.global_basis.orthonormalized(), front_wing.global_transform * Vector3(0, _h(0.1), 2.75))
-	if car != null:
-		rb.linear_velocity = car.linear_velocity * 0.75 + Vector3(randf_range(-2, 2), 3.0, randf_range(-2, 2))
-		rb.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-6, 6), randf_range(-8, 8))
-	var t := rb.create_tween()
-	t.tween_interval(6.0)
-	t.tween_callback(rb.queue_free)
 
 
 ## Front wing: four thin carbon elements across the full width, the flaps

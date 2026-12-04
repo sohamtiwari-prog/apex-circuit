@@ -97,7 +97,7 @@ static func event(id: String) -> Dictionary:
 	var ev := {"id": "school_" + id, "type": "lesson", "lesson": id, "track": l["track"], "car": l["car"],
 		"laps": 99, "opponents": 0, "skill": 0.93, "cars": [l["car"]], "series": 0,
 		"series_name": "Driving school", "title": l["title"], "assists": l["assists"],
-		"return_to": "res://scenes/school.tscn", "tod": "day", "damage": false}
+		"return_to": "res://scenes/school.tscn", "tod": "day"}
 	if l.has("weather"):
 		ev["weather"] = l["weather"]
 	return ev

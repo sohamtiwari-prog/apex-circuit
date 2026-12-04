@@ -24,7 +24,7 @@ const LIST := [
 	["grand_slam", "Grand slam", "Pole, win, fastest lap and lead every lap of a race", "grand_slams", 1],
 	["from_back", "From the back", "Win from last on the grid, 12 cars or more", "back_wins", 1],
 	["wet_win", "Rain master", "Win a race in the wet", "wet_wins", 1],
-	["clean_win", "Clean sheet", "Win without a penalty or a scratch on the car", "clean_wins", 1],
+	["clean_win", "Clean sheet", "Win without a penalty", "clean_wins", 1],
 	["pit_win", "Strategist", "Win a race with a pit stop", "pit_wins", 1],
 	["kart_win", "Kart racer", "Win a race in a kart", "kart_wins", 1],
 	["boat_race", "On the water", "Race a powerboat", "boat_races", 1],

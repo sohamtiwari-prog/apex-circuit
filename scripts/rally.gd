@@ -109,7 +109,7 @@ static func event(key: String) -> Dictionary:
 	return {"id": "rally_" + key, "type": "rally", "track": id_of(key), "car": CAR, "laps": 1,
 		"opponents": 0, "skill": 0.93, "cars": [CAR], "series": 0, "series_name": "Rally",
 		"title": String(s.get("name", "Stage")), "tod": String(s.get("tod", "day")),
-		"return_to": "res://scenes/rally.tscn", "damage": false}
+		"return_to": "res://scenes/rally.tscn"}
 
 
 ## Medal (star) times: the stage at the car's limit on its surface.

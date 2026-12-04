@@ -45,20 +45,6 @@ const CALM_TIME := 1.2
 var wheels_on_grass := 0
 var body: CarBody
 
-## Damage (races with "Damage" on; scripts/car_damage.gd decides what a hit
-## breaks). wing: 0 fine, 1 damaged (bent, an endplate hanging off), 2 gone.
-## Most of the front's downforce is the front wing: without it the car runs
-## wide in fast corners (it still stops and turns in slow ones). pull: a bent
-## steering arm, the car drifts to one side unless you hold it (share of the
-## grip, + = right). A pit stop puts it all right.
-var damage_enabled := false
-var wing_damage := 0
-var pull := 0.0
-signal damaged(part: String, level: int)
-const WING_LOSS := [0.0, 0.2, 0.7]     # share of the front axle's downforce lost
-var _down_base := -1.0
-var _down_z_base := 0.0
-var _drag_base := 0.0
 var remote := false               # driven by the network (another phone), not simulated here
 var remote_vel := Vector3.ZERO
 var remote_yaw := 0.0                # (yaw rate of a network-driven car, rad/s)
@@ -316,15 +302,6 @@ func _wall_guard() -> void:
 	if wall:
 		if not _on_wall:
 			wall_hits += 1
-			_wall_t = 0.0
-		# The hit itself (not the scrape along the wall afterwards, nor the
-		# tyres turning the car away from it): how much velocity the barrier
-		# took off the car in the first few hundredths of a second.
-		_wall_t += get_physics_process_delta_time()
-		if damage_enabled and _wall_t < 0.03:
-			var dv := _free_vel - linear_velocity
-			dv.y = 0.0
-			CarDamage.wall(self, dv)
 		var w := angular_velocity
 		w.y = clampf(w.y, _free_ang.y - WALL_YAW, _free_ang.y + WALL_YAW)
 		w.x = clampf(w.x, _free_ang.x - 0.5, _free_ang.x + 0.5)
@@ -332,40 +309,8 @@ func _wall_guard() -> void:
 		angular_velocity = w
 	else:
 		_free_ang = angular_velocity
-		_free_vel = linear_velocity
 	_on_wall = wall
 
-
-var _free_vel := Vector3.ZERO
-var _wall_t := 0.0
-
-
-## Front wing and steering as the damage leaves them (see the damage vars).
-func apply_damage() -> void:
-	if _down_base < 0.0:
-		_down_base = _downforce
-		_down_z_base = _down_z
-		_drag_base = _drag
-	var fz := float(spec["wheel_front_z"])
-	var rz := float(spec["wheel_rear_z"])
-	var share_f := clampf((_down_z_base - rz) / maxf(fz - rz, 0.1), 0.0, 1.0)
-	var front := _down_base * share_f * (1.0 - float(WING_LOSS[wing_damage]))
-	var rear := _down_base * (1.0 - share_f)
-	_downforce = front + rear
-	_down_z = rz + (fz - rz) * (front / maxf(_downforce, 0.001)) if _downforce > 0.0 else _down_z_base
-	_drag = _drag_base * (1.0 - 0.05 * wing_damage)
-	if body != null:
-		body.set_wing_damage(wing_damage)
-
-
-## Everything mended (a pit stop, a new race).
-func repair() -> void:
-	if wing_damage == 0 and pull == 0.0:
-		return
-	wing_damage = 0
-	pull = 0.0
-	apply_damage()
-	damaged.emit("repaired", 0)
 
 
 func forward_speed() -> float:
@@ -513,8 +458,7 @@ func _physics_process(delta: float) -> void:
 	# Smoothed, speed-scaled steering.
 	var rate := lerpf(STEER_SPEED, STEER_SPEED * 0.55, clampf(absf(v) / 70.0, 0.0, 1.0))
 	_steer = move_toward(_steer, clampf(str_in, -1.0, 1.0), rate * delta)
-	var pulled := clampf(_steer + pull * clampf(absf(v) / 15.0, 0.0, 1.0), -1.0, 1.0)
-	steering = -steer_angle(pulled, v) if fixed_steer == INF else fixed_steer
+	steering = -steer_angle(_steer, v) if fixed_steer == INF else fixed_steer
 
 	var want_reverse := controls_enabled and brk > 0.05 and v < 1.5 and thr < 0.05 and not no_reverse
 	_update_gearbox(v, delta, want_reverse)

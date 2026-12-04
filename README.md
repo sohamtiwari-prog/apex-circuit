@@ -356,7 +356,7 @@ distance, overtakes, poles, fastest laps, career stars) and, on its
 Achievements tab, 32 achievements with how far you've got on each: race
 and lap totals, distance, overtakes, a pole, the fastest lap, a grand slam
 (pole, win, fastest lap, every lap led), winning from the back, in the wet,
-with a pit stop, without a penalty or damage, in a kart; a powerboat race,
+with a pit stop, without a penalty, in a kart; a powerboat race,
 a race with friends; promotion, the Grand Prix series, a championship, 45
 stars, a three-star daily; every driving school medal, all gold; saving and
 racing a track you built; a lap at every Grand Prix circuit; a photo. A
@@ -448,7 +448,7 @@ what it comes to (top speed, grip at 200 km/h, against the car's own);
 **Quick match** (Friends > Online): race anyone. It looks for a race other
 drivers are waiting in and joins it; if there isn't one it starts one that
 others find. A quick match is a Grand Prix circuit at random (a kart track
-in a kart), 3 laps, 12 cars, tyres, damage and penalties on; it starts 20 s
+in a kart), 3 laps, 12 cars, tyres and penalties on; it starts 20 s
 after a second driver arrives (the host can start sooner and race bots).
 How it works: the host posts an advert on the free public MQTT server
 (retained, refreshed every 5 s, cleared when the race starts; the game's
@@ -624,17 +624,6 @@ builder still needs a finger.
 
 ## Racing features
 
-- **Damage** (on by default in races; "No damage" in the race settings):
-  nose first into a barrier or the back of another car bends the front
-  wing (an endplate hanging, a bit of understeer in fast corners) or, in a
-  big hit, tears it off: it tumbles away down the road and the car runs wide
-  in every fast corner (about 10 s a lap at Silvermoor). A heavy side-on hit
-  bends the steering and the car pulls to one side. Brushing the wall or
-  tapping another car does nothing. The radio calls you in when the wing's
-  gone, the HUD shows what's broken, and the stop fits a new nose (+4.5 s
-  in the box, +3 s for the steering). The bots box for repairs too, and
-  your friends see your wing come off. Not in time trials or checkpoint
-  runs (there's no pit stop to mend it).
 - **Race engineer:** radio messages under the timing tower: each lap's
   time with the gaps to the cars ahead and behind, fastest laps, places
   gained or lost, a car right behind you, tyres going off, rain coming,

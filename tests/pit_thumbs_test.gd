@@ -47,7 +47,6 @@ func _one(tid: String, sty: String) -> void:
 	st["mode"] = "race"; st["laps"] = 4; st["opponents"] = 7; st["track"] = tid
 	st["car"] = "gp26"; st["qualifying"] = false; st["weather"] = "dry"; st["race_control"] = true
 	st["pit_mode"] = "manual"; st["team"] = 3
-	st["damage"] = false          # (about the stop itself: a bent steering arm from a knock would steer it)
 	if sty == "no_assists" or sty == "hot":
 		st["steer_assist"] = "off"; st["brake_assist"] = "off"
 	var race: Node = (load("res://scenes/race.tscn") as PackedScene).instantiate()

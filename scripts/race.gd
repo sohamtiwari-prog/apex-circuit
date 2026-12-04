@@ -327,7 +327,6 @@ func _ready() -> void:
 	engineer = RaceEngineer.new()
 	add_child(engineer)
 	engineer.setup(self)
-	_setup_damage()
 	if ev_type == "lesson":
 		lesson = Lesson.new()
 		add_child(lesson)
@@ -624,7 +623,6 @@ func _restart() -> void:
 			slot = weekend.grid_order.find(e)
 		_place(e, _flying_pose() if flying_start and e.is_player else _grid_pose(slot))
 		e.car.controls_enabled = false
-		e.car.repair()
 		e.lap = 0
 		e.next_checkpoint = 1
 		e.lap_start = 0.0
@@ -716,7 +714,6 @@ func _restart() -> void:
 		lesson.reset()
 	_overtakes = 0
 	_pos_prev = 0
-	_hurt = false
 	# Restarted during qualifying: qualifying again (not a race that still
 	# thinks it's qualifying, ending itself on the next lap).
 	if weekend != null and weekend.in_quali:
@@ -902,60 +899,6 @@ func _chat_bubble(c: Node3D, text: String) -> void:
 	get_tree().create_timer(3.5).timeout.connect(func():
 		if is_instance_valid(l):
 			l.queue_free())
-
-
-## Damage (the "Damage" setting; scripts/car_damage.gd): only in races
-## with pit stops to mend it, never in a time trial or a checkpoint run.
-var damage_on := false
-
-func _setup_damage() -> void:
-	var want := bool(save.get_setting("damage"))
-	if net != null:
-		want = String(_net_cfg.get("damage", "on")) == "on"
-	elif event.has("damage"):
-		want = bool(event["damage"])
-	damage_on = want and mode == "race" and weekend != null and ev_type != "checkpoint"
-	car_contact.connect(func(a: RaceCar, b: RaceCar, closing: float):
-		if damage_on and int(state) == 1:
-			CarDamage.contact(a, b, closing))
-	for e in entrants:
-		if e.remote or e.car.hull != null:
-			continue
-		e.car.damage_enabled = damage_on
-		e.car.damaged.connect(_on_damaged.bind(e))
-
-
-func _on_damaged(part: String, level: int, e: Entrant) -> void:
-	if part == "repaired":
-		if e.is_player:
-			hud.set_damage("")
-		return
-	if e.finished or e.dnf:
-		return
-	if e.is_player:
-		_hurt = true
-		var what := CarDamage.describe(e.car)
-		hud.set_damage(what)
-		if part == "wing" and level == 2:
-			engineer.say("We've lost the front wing! Box, box, box for a new nose.", 5.0)
-			hud.show_banner("Front wing gone: box for a new nose", UIStyle.RED, 3.0)
-			if weekend != null and e.pit_phase == 0 and not e.pit_req:
-				e.pit_req = true
-				e.next_compound = weekend.player_next()
-		elif part == "wing":
-			engineer.say("Front wing damage. You'll lose grip in the fast stuff. Box if it gets worse.", 5.0)
-			hud.show_banner("Front wing damaged", UIStyle.YELLOW, 2.5)
-		elif part == "steering":
-			engineer.say("Steering's bent, the car will pull. We can fix it at the stop.", 5.0)
-			hud.show_banner("Steering bent", UIStyle.YELLOW, 2.5)
-		return
-	# The bots box to mend anything that costs them real time.
-	if weekend == null or e.pit_phase > 0 or e.pit_req:
-		return
-	var laps_left: float = float(total_laps) - e.progress / track.total_length
-	if laps_left > 0.7 and (e.car.wing_damage == 2 or e.car.pull != 0.0 or laps_left > 2.5):
-		e.pit_req = true
-		e.next_compound = Tyres.best_for(weekend.wetness, laps_left, track.total_length)
 
 
 ## Car-to-car contact between the cars simulated on this phone
@@ -2201,7 +2144,6 @@ func _update_positions() -> void:
 
 var _overtakes := 0
 var _pos_prev := 0
-var _hurt := false                 # your car was damaged this race
 
 
 ## What this race counts towards the achievements (scripts/achievements.gd).
@@ -2227,7 +2169,7 @@ func _count_feats(fastest_mine: bool) -> void:
 			A.bump(save, "back_wins")
 		if weekend != null and weekend.wetness > 0.5:
 			A.bump(save, "wet_wins")
-		if player.pen_total <= 0.0 and not _hurt:
+		if player.pen_total <= 0.0:
 			A.bump(save, "clean_wins")
 		if player.stops > 0:
 			A.bump(save, "pit_wins")
