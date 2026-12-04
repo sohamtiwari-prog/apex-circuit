@@ -100,6 +100,7 @@ func _one(tid: String, scen: String) -> void:
 	var worst_still := 0.0
 	var resets := 0
 	var back_at := -1
+	var late_v := 0.0
 	var phase_seen := 0
 	var jam_t := -1
 	while t < 120 * (260 if scen == "crowd" else 150):
@@ -154,10 +155,14 @@ func _one(tid: String, scen: String) -> void:
 			still = 0.0
 		if phase_seen > 0 and me.pit_phase == 0 and back_at < 0:
 			back_at = t
+		# (How fast over the last two seconds: the snapshot can land in a
+		# hairpin taken at 50 km/h.)
+		if back_at > 0 and t > back_at + 120 * 6:
+			late_v = maxf(late_v, absf(me.car.forward_speed()))
 		if back_at > 0 and t > back_at + 120 * 8:
 			break
 	var lat: float = absf(tr.lateral(me.car.global_position, me.idx))
-	var racing: bool = back_at > 0 and me.pit_phase == 0 and absf(me.car.forward_speed()) > 15.0 and lat < tr.road_half + 3.0
+	var racing: bool = back_at > 0 and me.pit_phase == 0 and late_v > 15.0 and lat < tr.road_half + 3.0
 	print("    %-10s %-12s phase seen %d, now %d, stops %d, still %.1f s, back after %s, %.0f km/h, lat %.1f" % [scen, tid, phase_seen,
 		me.pit_phase, me.stops, worst_still, ("%.0f s" % ((back_at) / 120.0)) if back_at > 0 else "never", me.car.speed_kmh(), lat])
 	_check(racing and worst_still < 4.0, "%s %s: never stuck, racing again afterwards" % [scen, tid])
