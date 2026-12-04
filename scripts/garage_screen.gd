@@ -73,6 +73,14 @@ func _build_ui() -> void:
 	panel.add_child(_panel)
 
 
+## Scrolls the list so a tile shows (once the list is laid out).
+func _show_tile(b: Control) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(b) and is_instance_valid(_scroll):
+		_scroll.ensure_control_visible(b)
+
+
 func _select(id: String) -> void:
 	car_id = id
 	room.show_spec(save.car_spec(id, int(save.get_setting("team")) if CarSpecs.has_teams(id) else 0))
@@ -114,7 +122,7 @@ func _refresh() -> void:
 					b.add_theme_stylebox_override(st, sbx)
 		_list.add_child(b)
 		if id == car_id and _scroll != null:
-			_scroll.ensure_control_visible.call_deferred(b)
+			_show_tile(b)
 	_build_panel()
 
 
