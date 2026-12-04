@@ -25,6 +25,12 @@ const STAGES := [
 		"seed": 59, "a": 880.0, "b": 520.0, "hills": 3, "wobble": 0.28, "jitter": 70.0, "points": 42},
 	{"id": "midnight", "name": "Midnight Forest", "surface": "gravel", "style": "forest", "tod": "night",
 		"seed": 67, "a": 680.0, "b": 400.0, "hills": 2, "wobble": 0.24, "jitter": 60.0, "points": 36},
+	{"id": "dunes", "name": "Desert Dunes", "surface": "gravel", "style": "desert", "tod": "sunset",
+		"seed": 71, "a": 640.0, "b": 380.0, "hills": 1, "wobble": 0.25, "jitter": 60.0, "points": 34},
+	{"id": "coast", "name": "Coastal Run", "surface": "gravel", "style": "park", "tod": "day",
+		"seed": 83, "a": 760.0, "b": 450.0, "hills": 2, "wobble": 0.27, "jitter": 65.0, "points": 38},
+	{"id": "arctic", "name": "Arctic Night", "surface": "snow", "style": "forest", "tod": "night",
+		"seed": 113, "a": 600.0, "b": 360.0, "hills": 1, "wobble": 0.2, "jitter": 50.0, "points": 32},
 ]
 ## Share of the car's asphalt grip on each surface.
 const ROAD_GRIP := {"asphalt": 1.0, "gravel": 0.72, "snow": 0.52}

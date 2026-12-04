@@ -1,5 +1,5 @@
 extends Node3D
-## Rally: six stages (scripts/rally.gd) on gravel and snow, each a card with
+## Rally: nine stages (scripts/rally.gd) on gravel and snow, each a card with
 ## its map, surface and your stars; the chosen one's details on the right
 ## with your best time and Start. The rally car only.
 

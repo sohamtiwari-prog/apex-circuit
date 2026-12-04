@@ -8,6 +8,7 @@ var room: Showroom
 var ui: CanvasLayer
 var car_id := ""
 var _list: VBoxContainer
+var _scroll: ScrollContainer
 var _panel: VBoxContainer
 var _tick := 0.0
 
@@ -46,10 +47,17 @@ func _build_ui() -> void:
 	body.add_theme_constant_override("separation", 16)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(body)
+	# (Scrolls: more classes than fit down the side of a phone.)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(330, 0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	body.add_child(scroll)
 	_list = VBoxContainer.new()
-	_list.custom_minimum_size = Vector2(320, 0)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 6)
-	body.add_child(_list)
+	scroll.add_child(_list)
+	_scroll = scroll
 	var mid := Control.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -94,8 +102,7 @@ func _refresh() -> void:
 		if String(save.get_setting("garage_car")) == id:
 			sub += ", home car"
 		var b := UIStyle.tile(title, sub, func(): _select(id), id == car_id, 30)
-		b.custom_minimum_size = Vector2(0, 66)
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 62)
 		if CarSpecs.has_teams(id):
 			var tc: Color = CarSpecs.team(team, id)["base"]
 			for st in ["normal", "hover", "pressed", "focus"]:
@@ -106,6 +113,8 @@ func _refresh() -> void:
 					sbx.border_width_left = 8
 					b.add_theme_stylebox_override(st, sbx)
 		_list.add_child(b)
+		if id == car_id and _scroll != null:
+			_scroll.ensure_control_visible.call_deferred(b)
 	_build_panel()
 
 

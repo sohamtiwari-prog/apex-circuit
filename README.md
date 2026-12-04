@@ -8,7 +8,7 @@ Grand Prix tracks follow real circuit layouts under fictional names.
 ## Cars and tracks
 
 Five classes, the ladder a driver climbs, each with ten fictional teams,
-plus two cars beside it (GT racing and rally):
+plus two racing cars beside it (GT racing and rally) and three road cars:
 
 | Car | Class | Power, weight | Top speed |
 |---|---|---|---|
@@ -19,11 +19,20 @@ plus two cars beside it (GT racing and rally):
 | **Apex GP-26** | current F1 car | 1000 hp, 800 kg | 342 km/h |
 | **Apex GT3** | GT3-class racing car (closed wheels, big wing, ABS and TC as in the class) | 550 hp, 1300 kg | 290 km/h |
 | **Apex Rallye** | four-wheel-drive rally car (45/55 drive split, long soft springs, gravel tyres) | 300 hp, 1230 kg | 200 km/h |
+| **Apex Hornet** | hot hatch (turbo four, front-wheel drive) | 320 hp, 1320 kg | 255 km/h |
+| **Apex Stallion** | muscle car (front-engined V8, rear-wheel drive, long hood, stripes) | 660 hp, 1680 kg | 300 km/h |
+| **Apex Vanta** | mid-engined V12 supercar | 780 hp, 1450 kg | 345 km/h |
 
 The GT3 races on every circuit (Quick race, time trial, with friends, and a
 six-round GT Championship); it's heavier and softer than the single-seaters,
 moves about under braking and slides more. The rally car is for the rally
 stages (below), and drives on the circuits too.
+
+The road cars race on every circuit too (Quick race, time trial, with
+friends, the daily challenge), each against a field of owners' clubs and
+privateers in their own colours, on road tyres with little downforce: they
+brake early and slide. The Vanta has its own six-round **Supercar
+Challenge** (open once you're out of karting).
 
 Each has its own handling, grip, aero, gearing and engine note (from the
 kart's two-stroke buzz to the GP car's scream). The one other car is the Safety Car, a
@@ -317,11 +326,12 @@ other's ranks in the lobby.
 
 ## Rally
 
-**Rally** on the home screen: six stages on narrow loose roads, one car at a
+**Rally** on the home screen: nine stages on narrow loose roads, one car at a
 time against the clock, from a standing start, one run, for up to 3 stars
 each: Forest Sprint and Pine Ridge (gravel through the forest), Red Canyon
 (gravel in the desert), Frozen Lake and Glacier Pass (snow), Midnight Forest
-(gravel at night). Each stage is made from a seed the way a track you draw
+(gravel at night), Desert Dunes (gravel at sunset), Coastal Run (gravel by
+the sea) and Arctic Night (snow, in the dark). Each stage is made from a seed the way a track you draw
 is built (a winding ring wobbled into hairpins and fast sections, checked
 like a drawn track, its own hills and landscape: `scripts/rally.gd`). On
 gravel a car has 72% of its tarmac grip, on snow 52% (the computer drivers
@@ -880,7 +890,8 @@ line. Every circuit has its own mix.
 **Tracks:** kerbs stand proud of the road (drawn raised, driven flat),
 rubber streaks are laid down in every braking zone along the racing line,
 the asphalt has a fine aggregate bump that catches the light, grass is a
-more natural green, trees have lumpy multi-clump crowns with a leafy
+more natural green with tufts and hollows that catch the sun close up,
+painted run-off is sun-faded with the rough asphalt showing through, trees have lumpy multi-clump crowns with a leafy
 texture, and braking boards have plain backs.
 
 Procedural sky with clouds, filmic tonemapping and glow; rubbered-in racing

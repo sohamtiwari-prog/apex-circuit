@@ -22,6 +22,8 @@ const CLASSES := [
 		"rounds": ["desert", "jiading", "riviera", "lakeside", "marina", "gulf"]},
 	{"id": "gt", "name": "GT Championship", "cars": ["gt3"], "field": 16, "laps": 4, "skill": 0.93,
 		"rounds": ["valles", "santerno", "ardennes", "silvermoor", "lone_star", "pearl_coast"]},
+	{"id": "road", "name": "Supercar Challenge", "cars": ["vanta"], "field": 16, "laps": 3, "skill": 0.92,
+		"rounds": ["brianza", "ardennes", "neon_strip", "lone_star", "riviera", "silvermoor"]},
 	{"id": "gp", "name": "Grand Prix World Championship", "cars": ["gp26"], "field": 20, "laps": 3, "skill": 0.95,
 		"rounds": ["lakeside", "jiading", "isebay", "desert", "red_sea", "coral_bay", "santerno", "riviera", "valles", "ile_royale", "styria", "silvermoor", "ardennes", "pannonia", "duinen", "brianza", "caspian", "marina", "lone_star", "tres_volcanes", "entrelagos", "neon_strip", "pearl_coast", "gulf"]},
 ]

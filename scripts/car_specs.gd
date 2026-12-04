@@ -9,7 +9,10 @@ extends RefCounted
 ## liveries. The career climbs it (scripts/career.gd). The safety car
 ## (scripts/safety_car.gd) is the one other car, a road car.
 
-const CATALOG := ["kart", "f4", "f3", "f2", "gp26", "gt3", "rally"]
+const CATALOG := ["kart", "f4", "f3", "f2", "gp26", "gt3", "rally", "hornet", "stallion", "vanta"]
+## The road cars (the supercar, the muscle car and the hot hatch): raced
+## in quick races, time trials and the Road Car Cup.
+const ROAD := ["hornet", "stallion", "vanta"]
 ## The powerboats (their own section of the game, racing on the water).
 const BOATS := ["h1"]
 const SAFETY_CAR := "vanta_gt"
@@ -74,6 +77,8 @@ static func teams_for(car_id: String) -> Array:
 			return GT_TEAMS
 		"rally":
 			return RALLY_TEAMS
+		"hornet", "stallion", "vanta":
+			return ROAD_TEAMS
 	return TEAMS
 
 
@@ -139,6 +144,19 @@ const GT_TEAMS := [
 	{"id": "amethyst", "name": "Amethyst GT", "base": Color(0.4, 0.12, 0.62), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(1.0, 0.4, 0.7), "helmet": Color(0.95, 0.95, 0.97)},
 	{"id": "rally_red", "name": "Rossa Strada", "base": Color(0.95, 0.95, 0.97), "accent": Color(0.85, 0.05, 0.1), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.85, 0.05, 0.1)},
 ]
+## Road cars: owners' clubs and privateers, each its own colour.
+const ROAD_TEAMS := [
+	{"id": "rossa", "name": "Club Rossa", "base": Color(0.78, 0.04, 0.05), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.78, 0.04, 0.05)},
+	{"id": "giallo", "name": "Giallo Strada", "base": Color(1.0, 0.78, 0.05), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(1.0, 0.78, 0.05)},
+	{"id": "midnight", "name": "Midnight Runners", "base": Color(0.05, 0.08, 0.2), "accent": Color(0.85, 0.85, 0.9), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.2, 0.3, 0.75)},
+	{"id": "argent", "name": "Argent Owners Club", "base": Color(0.72, 0.74, 0.77), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.72, 0.74, 0.77)},
+	{"id": "verde", "name": "Verde Lime", "base": Color(0.45, 0.8, 0.08), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.06, 0.06, 0.07), "helmet": Color(0.45, 0.8, 0.08)},
+	{"id": "onyx", "name": "Onyx Garage", "base": Color(0.05, 0.05, 0.06), "accent": Color(0.9, 0.45, 0.05), "stripe": Color(0.9, 0.45, 0.05), "helmet": Color(0.9, 0.45, 0.05)},
+	{"id": "pearl", "name": "Pearl Coast Motors", "base": Color(0.94, 0.94, 0.92), "accent": Color(0.08, 0.3, 0.7), "stripe": Color(0.08, 0.3, 0.7), "helmet": Color(0.08, 0.3, 0.7)},
+	{"id": "copper", "name": "Copperline", "base": Color(0.62, 0.28, 0.12), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(0.95, 0.85, 0.6), "helmet": Color(0.62, 0.28, 0.12)},
+	{"id": "lagoon", "name": "Lagoon Blue", "base": Color(0.05, 0.5, 0.75), "accent": Color(0.95, 0.95, 0.97), "stripe": Color(0.95, 0.95, 0.97), "helmet": Color(0.05, 0.5, 0.75)},
+	{"id": "violet", "name": "Violet Hour", "base": Color(0.42, 0.14, 0.62), "accent": Color(0.06, 0.06, 0.07), "stripe": Color(1.0, 0.6, 0.85), "helmet": Color(0.42, 0.14, 0.62)},
+]
 ## Rally teams.
 const RALLY_TEAMS := [
 	{"id": "nordic", "name": "Nordic Rally Team", "base": Color(0.93, 0.95, 0.98), "accent": Color(0.05, 0.25, 0.75), "stripe": Color(0.9, 0.1, 0.15), "helmet": Color(0.05, 0.25, 0.75)},
@@ -184,9 +202,15 @@ static func get_spec(id: String, team_index := 0) -> Dictionary:
 			s = gt3()
 		"rally":
 			s = rally()
+		"vanta":
+			s = vanta()
+		"stallion":
+			s = stallion()
+		"hornet":
+			s = hornet()
 		_:
 			s = gp26()
-	if s["body"] in ["gp", "kart", "boat"] or String(s["id"]) in ["gt3", "rally"]:
+	if s["body"] in ["gp", "kart", "boat"] or String(s["id"]) in ["gt3", "rally"] or ROAD.has(String(s["id"])):
 		var t := team(team_index, String(s["id"]))
 		s["livery"] = t
 		s["team_name"] = t["name"]
@@ -777,4 +801,99 @@ static func rally() -> Dictionary:
 	})
 
 
-## Rear-engined sports car with the classic round-headlight silhouette.
+
+# ------------------------------------------------------------ road cars
+
+## The supercar: mid-engined, a naturally aspirated V12 behind the driver,
+## 780 hp, 1450 kg, carbon tub; active aero is just a small lip and a
+## ducktail, so it slides more than the GT3 and is quicker on the straights.
+static func vanta() -> Dictionary:
+	var s := vanta_gt()
+	s["id"] = "vanta"
+	s["name"] = "Apex Vanta"
+	s["series"] = "Supercar"
+	s["desc"] = "Mid-engined supercar · V12 · 780 hp · 1450 kg · 345 km/h"
+	s["mass"] = 1450.0
+	s["power"] = 575000.0
+	s["max_drive_force"] = 10800.0
+	s["top_kmh"] = 345.0
+	s["redline"] = 9200.0
+	s["peak_rpm"] = 8200.0
+	s["cylinders"] = 12
+	s["engine_base_hz"] = 230.0
+	s["engine_tone"] = "v12"
+	s["chase_dist"] = 6.0
+	var shape: Dictionary = (s["shape"] as Dictionary).duplicate(true)
+	shape.erase("wing")
+	shape["wing"] = {"z": -2.14, "y": 0.3, "span": 0.8, "chord": 0.18, "aoa": 6.0}
+	shape["two_tone"] = true
+	s["shape"] = shape
+	return s
+
+
+## The muscle car: front-engined, a big cross-plane V8 under a long hood,
+## rear-wheel drive, 660 hp and 1680 kg on road tyres. Fast in a straight
+## line, heavy on the brakes, and the tail steps out if you're greedy.
+static func stallion() -> Dictionary:
+	return _road_defaults({
+		"id": "stallion", "name": "Apex Stallion", "series": "Muscle car",
+		"desc": "Muscle car · V8 · 660 hp · 1680 kg · 300 km/h",
+		"color": Color(0.05, 0.2, 0.55),
+		"mass": 1680.0, "power": 490000.0, "max_drive_force": 11000.0,
+		"drag": 0.88, "downforce": 0.35, "downforce_balance": -0.05,
+		"brake_base": 11.0, "brake_max": 12.0,
+		"wheel_front_z": 1.48, "wheel_rear_z": -1.32, "track_front": 0.84, "track_rear": 0.85,
+		"radius_front": 0.35, "radius_rear": 0.36, "tyre_width_front": 0.27, "tyre_width_rear": 0.31,
+		"grip_front": 1.9, "grip_rear": 1.95,
+		"com": Vector3(0, -0.16, 0.12),
+		"susp_hz": 2.2, "susp_damping": 0.55, "arb_front": 0.7, "arb_rear": 0.4, "brake_bias": 0.62,
+		"collision": [[Vector3(1.95, 0.6, 4.75), Vector3(0, 0.0, 0.05)], [Vector3(1.4, 0.4, 1.7), Vector3(0, 0.45, -0.45)]],
+		"redline": 7200.0, "idle_rpm": 750.0, "peak_rpm": 6200.0, "top_kmh": 300.0, "first_kmh": 95.0,
+		"gear_count": 6, "shift_time": 0.16,
+		"cylinders": 8, "engine_base_hz": 140.0, "engine_tone": "v8",
+		"chase_dist": 6.3, "chase_height": 1.85,
+		"shape": {
+			"body": [[2.34, -0.14, 0.8, 0.16, 3.0], [2.15, -0.08, 0.9, 0.24, 3.4], [1.7, -0.05, 0.94, 0.27, 3.6],
+				[1.0, -0.05, 0.94, 0.27, 3.6], [0.4, -0.04, 0.93, 0.27, 3.6], [-0.3, -0.03, 0.94, 0.28, 3.6],
+				[-0.9, -0.02, 0.95, 0.29, 3.6], [-1.5, -0.01, 0.95, 0.29, 3.6], [-2.0, 0.0, 0.92, 0.28, 3.4], [-2.3, 0.0, 0.86, 0.25, 3.2]],
+			"cabin": [[0.45, 0.25, 0.6, 0.02, 2.4], [0.1, 0.42, 0.66, 0.16, 2.6], [-0.4, 0.48, 0.66, 0.19, 2.6],
+				[-0.9, 0.44, 0.64, 0.16, 2.6], [-1.4, 0.3, 0.6, 0.08, 2.4], [-1.75, 0.24, 0.56, 0.02, 2.4]],
+			"round_lights": [Vector3(0.68, 0.0, 2.22), Vector3(0.46, 0.0, 2.26)],
+			"grille": true, "stripes": true,
+			"tails": [Vector3(0.62, 0.0, 0.0)],
+			"wing": {"z": -2.22, "y": 0.32, "span": 0.72, "chord": 0.12, "aoa": 5.0},
+		},
+	})
+
+
+## The hot hatch: a small five-door with a 2.0 turbo four, 320 hp sent to
+## the front wheels, 1320 kg. Light, nimble and grippy in the slow stuff;
+## the slowest car here on a straight.
+static func hornet() -> Dictionary:
+	return _road_defaults({
+		"id": "hornet", "name": "Apex Hornet", "series": "Hot hatch",
+		"desc": "Hot hatch · turbo four · 320 hp · 1320 kg · front-wheel drive · 255 km/h",
+		"color": Color(0.95, 0.95, 0.97),
+		"mass": 1320.0, "power": 238000.0, "max_drive_force": 8600.0,
+		"drag": 0.64, "downforce": 0.32, "downforce_balance": 0.0, "drive_front": 1.0,
+		"brake_base": 10.8, "brake_max": 11.8,
+		"wheel_front_z": 1.3, "wheel_rear_z": -1.28, "track_front": 0.79, "track_rear": 0.78,
+		"radius_front": 0.33, "radius_rear": 0.33, "tyre_width_front": 0.24, "tyre_width_rear": 0.23,
+		"grip_front": 2.0, "grip_rear": 1.95,
+		"com": Vector3(0, -0.12, 0.25),
+		"susp_hz": 2.4, "susp_damping": 0.6, "arb_front": 0.55, "arb_rear": 0.65, "brake_bias": 0.64,
+		"collision": [[Vector3(1.8, 0.6, 4.1), Vector3(0, 0.0, 0)], [Vector3(1.35, 0.45, 2.3), Vector3(0, 0.5, -0.25)]],
+		"redline": 7000.0, "idle_rpm": 900.0, "peak_rpm": 6000.0, "top_kmh": 255.0, "first_kmh": 70.0,
+		"gear_count": 6, "shift_time": 0.1,
+		"cylinders": 4, "engine_base_hz": 170.0, "engine_tone": "i4",
+		"chase_dist": 5.6, "chase_height": 1.9,
+		"shape": {
+			"body": [[2.02, -0.12, 0.78, 0.14, 2.6], [1.8, -0.05, 0.87, 0.22, 3.0], [1.4, 0.0, 0.9, 0.26, 3.4],
+				[0.9, 0.0, 0.9, 0.27, 3.4], [0.3, 0.0, 0.89, 0.27, 3.4], [-0.3, 0.02, 0.89, 0.28, 3.4],
+				[-0.9, 0.03, 0.9, 0.28, 3.4], [-1.45, 0.03, 0.89, 0.27, 3.2], [-1.85, 0.02, 0.84, 0.24, 3.0], [-2.0, 0.01, 0.78, 0.21, 2.8]],
+			"cabin": [[1.1, 0.33, 0.62, 0.02, 2.4], [0.75, 0.56, 0.66, 0.2, 2.6], [0.2, 0.7, 0.66, 0.26, 2.6],
+				[-0.45, 0.72, 0.65, 0.26, 2.6], [-1.1, 0.7, 0.63, 0.25, 2.6], [-1.62, 0.66, 0.6, 0.22, 2.4], [-1.88, 0.42, 0.56, 0.02, 2.4]],
+			"headlights": [Vector3(0.56, 0.06, 1.92)], "light_size": Vector3(0.22, 0.06, 0.08),
+			"tails": [Vector3(0.6, 0.0, 0.0)], "tail_bar": true,
+		},
+	})

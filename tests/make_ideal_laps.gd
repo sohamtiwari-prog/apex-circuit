@@ -3,7 +3,7 @@ extends SceneTree
 ## a time trial driven by the AI at full pace on the racing line, the
 ## fastest of its first flying laps. Run when tracks or cars change.
 ##   godot --headless --fixed-fps 120 --script res://tests/make_ideal_laps.gd -- <track|all> [car|all]
-const CARS := ["kart", "f4", "f3", "f2", "gp26", "gt3"]
+const CARS := ["kart", "f4", "f3", "f2", "gp26", "gt3", "hornet", "stallion", "vanta"]
 
 
 func _initialize() -> void:
